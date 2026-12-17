@@ -1,14 +1,14 @@
 /* 실시간 조회·지역 패널·오늘 할 일·보험·제보·재난문자·팁·응급실 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang } from './i18n.js?v=20261119a';
-import { cells as gridCells } from './grid.js?v=20261119a';
-import { getReports, postReport, flagReport, getER } from './api.js?v=20260914b';
-import { nearest as nearestShelters } from './shelters.js?v=20261119a';
-import { $, $$, state } from './app.js?v=20261119a';
-import { featuresWhere, map, openPopup, pipFeature, speak } from './app_map.js?v=20261119a';
-import { renderNearest, resetNation, saveShelterKinds, selectEmd, selectSgg, selectSido } from './app_layers.js?v=20261119a';
-import { getProfile } from './app_ui.js?v=20261119a';
-import { applyDrawerFx, applyFolds, closeRegionDrawer, openRegionDrawer, regionMod, renderRegionSummary, renderSitBar } from './app_wizard.js?v=20261119a';
-import { applyAlertFx } from './app_wx.js?v=20261119a';
+import { t, getLang } from './i18n.js?v=20261217a';
+import { cells as gridCells } from './grid.js?v=20261217a';
+import { getReports, postReport, flagReport, getER } from './api.js?v=20261217a';
+import { nearest as nearestShelters } from './shelters.js?v=20261217a';
+import { $, $$, state } from './app.js?v=20261217a';
+import { featuresWhere, map, openPopup, pipFeature, speak } from './app_map.js?v=20261217a';
+import { renderNearest, resetNation, saveShelterKinds, selectEmd, selectSgg, selectSido } from './app_layers.js?v=20261217a';
+import { getProfile } from './app_ui.js?v=20261217a';
+import { applyDrawerFx, applyFolds, closeRegionDrawer, openRegionDrawer, regionMod, renderRegionSummary, renderSitBar } from './app_wizard.js?v=20261217a';
+import { applyAlertFx } from './app_wx.js?v=20261217a';
 
 export let _nameMemo = null;
 
@@ -49,22 +49,32 @@ export function recentQuake() {
   return it || null;
 }
 
-export function warningsFor(sgg, sido) {
-  const a = state.live.alerts; if (!a || !a.warnings || !a.warnings.items) return [...quakeAsWarning(), ...landslideAsWarning()];
-  const n = nameOf(); // 항목·필드마다 재계산하지 않도록 1회만
-  return [...a.warnings.items.filter(w => (w.area_codes || []).some(c => c === String(sgg) || c === String(sido)) || (w.areas || []).some(x => (n.sggName && x.includes(n.sggName)) || (n.sidoName && x === n.sidoName))), ...quakeAsWarning(), ...landslideAsWarning()];
+/* 특보 신선도는 warnings.updated로만 본다. 맨 위 alerts.updated는 특보 수집이 실패한 회차에도 새로 찍힌다(12-17: 하루 지난 특보가 최신처럼 보임).
+   3시간 안이면 '특보 없음'을 말할 수 있고, 받은 지 12시간이 넘은 특보는 발효 중으로 보이지 않는다. 그 사이는 받은 시각을 붙여 보여 준다. */
+export const warnAge = () => { const w = state.live.alerts && state.live.alerts.warnings; return w && w.status === 'ok' ? ageH(w.updated) : Infinity; };
+export const warnFresh = () => warnAge() <= 3;
+export const warnAt = () => warnFresh() ? '' : fmtTime(((state.live.alerts || {}).warnings || {}).updated);
+
+export function warningsFor(sgg) {
+  const items = warnAge() <= 12 ? state.live.alerts.warnings.items || [] : [];
+  return [...items.filter(w => (w.area_codes || []).includes(String(sgg))), ...quakeAsWarning(), ...landslideAsWarning()];
 }
+
+/* 자료(통보문·재난문자·산사태)는 한국어 지명이라 화면 언어와 무관하게 한국어 이름으로 맞춘다 */
+const koName = () => { const e = state.emd && state.idx.byEmd.get(state.emd), s = state.sgg && state.idx.bySgg.get(state.sgg); return { sgg: (e && e.sgg_name) || (s && s.name) || '', sido: (e && e.sido_name) || (s && s.sido_name) || '' }; };
+
+export const typhoonItems = () => { const T = state.live.alerts && state.live.alerts.typhoon; return T && ageH(T.updated) <= 12 ? T.items || [] : []; };
 
 export function landslideAsWarning() {
   const L = state.live.alerts && state.live.alerts.landslide; if (!L || !L.items || !L.items.length) return [];
-  const n = nameOf(); if (!n.sggName) return [];
+  const n = koName(); if (!n.sgg) return [];
   return L.items
     .filter(it => it.at && Date.now() - Date.parse(it.at) < 24 * 3600 * 1000
-      && it.region && it.region.includes(n.sggName) && (!n.sidoName || it.region.includes(n.sidoName)))
+      && it.region && it.region.includes(n.sgg) && it.region.includes(n.sido))
     .map(it => ({ type: '산사태', level: it.level, areas: [it.region], since: it.at }));
 }
 
-export function quakeAsWarning() { const q = recentQuake(); const T = state.live.alerts && state.live.alerts.typhoon; const out = q ? [{ type: '지진', level: '속보', areas: [`${q.loc} · M${q.mag}`], since: q.announced }] : []; for (const t of (T && T.items) || []) { const a = t.analysis || (t.forecast || [])[0]; if (a) out.push({ type: '태풍', level: '정보', areas: [`${t.year} ${t.no}호 · ${a.wind || '?'}m/s · ${a.pressure || '?'}hPa`], since: a.tm }); } return out; }
+export function quakeAsWarning() { const q = recentQuake(); const out = q ? [{ type: '지진', level: '속보', areas: [`${q.loc} · M${q.mag}`], since: q.announced }] : []; for (const t of typhoonItems()) { const a = t.analysis || (t.forecast || [])[0]; if (a) out.push({ type: '태풍', level: '정보', areas: [`${t.year} ${t.no}호 · ${a.wind || '?'}m/s · ${a.pressure || '?'}hPa`], since: a.tm }); } return out; }
 
 export const pmGrade = (v, pm25) => v == null ? '' : pm25 ? (v <= 15 ? 'g-good' : v <= 35 ? 'g-mod' : v <= 75 ? 'g-bad' : 'g-vbad') : (v <= 30 ? 'g-good' : v <= 80 ? 'g-mod' : v <= 150 ? 'g-bad' : 'g-vbad');
 
@@ -96,13 +106,13 @@ export function renderCrumb() {
   if (state.emd) { sep(); add(n.emdName, () => {}, true); }
 }
 
-export const WARN_EN = { '폭염': 'Heat', '호우': 'Heavy rain', '대설': 'Heavy snow', '강풍': 'Strong wind', '한파': 'Cold wave', '건조': 'Dry', '태풍': 'Typhoon', '지진': 'Earthquake', '풍랑': 'High seas', '황사': 'Yellow dust', '산사태': 'Landslide', '주의보': ' advisory', '경보': ' warning', '속보': ' bulletin', '정보': ' info' };
+export const WARN_EN = { '폭염': 'Heat', '호우': 'Heavy rain', '대설': 'Heavy snow', '강풍': 'Strong wind', '한파': 'Cold wave', '건조': 'Dry', '태풍': 'Typhoon', '지진': 'Earthquake', '풍랑': 'High seas', '황사': 'Yellow dust', '산사태': 'Landslide', '주의보': ' advisory', '경보': ' warning', '중대경보': ' severe warning', '속보': ' bulletin', '정보': ' info' };
 
 export const warnName = (type, level) => getLang() !== 'ko' ? (WARN_EN[type] || type) + (WARN_EN[level] || ' ' + level) : type + level;
 
 export const floodContext = ws => (ws || []).some(w => /호우|태풍|산사태|홍수/.test(w.type || '')) || ['house_flood', 'shop_flood', 'before_rain'].includes(state.sit);
 
-export const evacKind = ws => (ws || []).some(w => w.type === '지진') ? 'quake' : 'temp_housing';
+export const evacKind = ws => (ws || []).some(w => w.type === '지진') && !(ws || []).some(w => /호우|태풍|산사태|홍수/.test(w.type)) ? 'quake' : 'temp_housing';
 
 export const ALERT_MAP = { // 특보 종류·단계 → 행동 문구 키 + 자동 시설
   '폭염': { key: 'heat', kinds: ['heat'] }, '호우': { key: 'rain', kinds: ['temp_housing', 'townhall', 'underpass'] }, '대설': { key: 'snow', kinds: ['cold'] },
@@ -148,9 +158,8 @@ export async function renderRiskLine() {
   const box = $('#riskLine'); if (!box) return;
   if (!state.sgg) { box.hidden = true; return; }
   const parts = [];
-  const ws = warningsFor(state.sgg, state.sido), A = state.live.alerts;
-  const fresh = A && A.status === 'ok' && A.updated && (Date.now() - Date.parse(A.updated)) < 3 * 3600 * 1000;
-  parts.push(ws.length ? `<span class="rl-bad">⚠ ${t('risk.inWarn', { w: ws.map(w => warnName(w.type, w.level)).join(', ') })}</span>` : fresh ? `<span class="rl-ok">${t('risk.noWarn')}</span>` : `<span class="muted">${t('risk.unknown')}</span>`);
+  const ws = warningsFor(state.sgg, state.sido), fresh = warnFresh();
+  parts.push(ws.length ? `<span class="rl-bad">⚠ ${t('risk.inWarn', { w: ws.map(w => warnName(w.type, w.level)).join(', ') })}${warnAt() ? ` (${warnAt()})` : ''}</span>` : fresh ? `<span class="rl-ok">${t('risk.noWarn')}</span>` : `<span class="muted">${t('risk.unknown')}</span>`);
   // 강수 지표: 비가 실제로 올 때만 한 세그먼트. 임계값은 호우특보 기준 근사
   // (주의보 = 3h 60㎜ 또는 12h 110㎜) — 시간당 20㎜/일 110㎜↑ 위험, 5㎜/50㎜↑ 주의.
   const wx = weatherFor(state.sgg);
@@ -218,7 +227,8 @@ export async function renderReports() {
   if (!state.sgg) { box.hidden = true; return; }
   const sgg = state.sgg; box.hidden = false;
   const form = `<form class="rep-form" id="repForm"><select name="kind" required>${REPORT_KINDS.map(k => `<option value="${k}">${t('rep.k.' + k)}</option>`).join('')}</select><input name="text" maxlength="140" minlength="4" required placeholder="${t('rep.ph')}"><button type="submit" class="btn btn-primary btn-sm">${t('rep.send')}</button></form><small class="fine">${t('rep.rules')}</small>`;
-  box.innerHTML = `<h3>${t('rep.title')} <small class="muted">${nameOf().sggName}</small></h3><div id="repList" class="muted" style="font-size:.9rem">…</div>${form}`;
+  const key = `${sgg}:${getLang()}`;
+  if (box.dataset.key !== key || !$('#repForm')) { box.dataset.key = key; box.innerHTML = `<h3>${t('rep.title')} <small class="muted">${nameOf().sggName}</small></h3><div id="repList" class="muted" style="font-size:.9rem">…</div>${form}`; }
   const list = $('#repList');
   const paint = items => {
     if (!items.length) { list.innerHTML = `<div class="muted">${t('rep.none')}</div>`; return; }
@@ -226,13 +236,7 @@ export async function renderReports() {
     $$('.rep-flag', list).forEach(b => b.addEventListener('click', async () => { b.disabled = true; const r = await flagReport(sgg, b.dataset.id); b.textContent = r.status === 'ok' ? '✓' : '⚑'; }));
     paintReportMarkers(items);
   };
-  state._repCache = state._repCache || {};
-  const c = state._repCache[sgg];
-  const res = c && Date.now() - c.t < 60000 ? c.res : await getReports(sgg);
-  state._repCache[sgg] = { t: Date.now(), res };
-  if (state.sgg !== sgg) return; applyFolds();
-  if (res.status !== 'ok') { list.innerHTML = `<div class="muted">${t(res.status === 'offline' ? 'rep.offline' : 'rep.err')}</div>`; } else paint(res.items);
-  $('#repForm').addEventListener('submit', async e => {
+  $('#repForm').onsubmit = async e => {   // 목록 응답을 기다리기 전에 건다 — 늦게 걸면 폼이 주소로 제출돼 새로고침되고 글이 URL에 남는다
     e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
     // 지오프라이버시(docs/18 §5): 제보 핀 좌표는 약 100 m(소수 3자리)로 뭉개서 보낸다 — 집 위치가 특정되지 않게
     const gps = state.gps && state.gps.emd === state.emd ? { lon: +state.gps.lon.toFixed(3), lat: +state.gps.lat.toFixed(3) } : {};
@@ -240,7 +244,13 @@ export async function renderReports() {
     btn.disabled = false;
     if (r.status === 'ok') { f.reset(); const again = await getReports(sgg); if (again.status === 'ok') paint(again.items); }
     else alert(t(r.status === 'rate_limited' ? 'rep.limit' : r.message ? 'rep.nolink' : 'rep.err'));
-  });
+  };
+  state._repCache = state._repCache || {};
+  const c = state._repCache[sgg];
+  const res = c && Date.now() - c.t < 60000 ? c.res : await getReports(sgg);
+  state._repCache[sgg] = { t: Date.now(), res };
+  if (state.sgg !== sgg) return; applyFolds();
+  if (res.status !== 'ok') { list.innerHTML = `<div class="muted">${t(res.status === 'offline' ? 'rep.offline' : 'rep.err')}</div>`; } else paint(res.items);
 }
 
 export function paintReportMarkers(items) {
@@ -259,10 +269,8 @@ export const escapeHTML = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': 
 export function msgsFor() {
   const M = state.live.alerts && state.live.alerts.messages;
   if (!M || !M.items || !M.items.length) return [];
-  const e = state.emd && state.idx.byEmd.get(state.emd), s = state.sgg && state.idx.bySgg.get(state.sgg);
-  const sgg = (e && e.sgg_name) || (s && s.name) || '';
-  const sido = (e && e.sido_name) || (s && s.sido_name) || '';
-  return M.items.filter(m => { const r = m.region || ''; return (sgg && r.includes(sgg)) || (sido && r.includes(sido)) || /전국/.test(r); }).slice(0, 30);
+  const { sido } = koName();   // 시군구 이름으로 찾으면 대구 서구에 서울 강서구 문자가 걸린다 — 시·도로만 맞춘다
+  return M.items.filter(m => ageH(m.time) <= 24 && (m.region || '').split(',').some(r => r.trim() === '전국' || (sido && r.trim().startsWith(sido)))).slice(0, 30);
 }
 
 export function renderMsgs() {
@@ -378,15 +386,11 @@ export function renderRegion() {
     && (Date.now() - Date.parse(pw.at)) < 36 * 3600 * 1000
     && (!short || pw.text.includes(short) || pw.text.includes('전국'));
   const pwHTML = pwShow ? `<div class="warn-item prewarn"><span class="warn-level pre">${t('warn.pre')}</span><div><div class="pre-text">${escapeHTML(pw.text.trim())}</div><small class="muted">${t('warn.pre.s')} · ${fmtTime(pw.at)}</small></div></div>` : '';
-  $('#warnCard').innerHTML = ws.map(w => `<div class="warn-item"><span class="warn-level ${/주의보/.test(w.level) ? 'adv' : ''}">${warnName(w.type, w.level)}</span><div><div>${(w.areas || []).slice(0, 4).join(', ')}</div><small class="muted">${fmtTime(w.since)}</small></div></div>`).join('') + pwHTML;
-  // kv — 인덱스는 loadCore에서 만든 Map으로 조회 (renderRegion은 핫패스: 전수 filter 금지)
-  const e = state.emd && state.idx.byEmd.get(state.emd), kv = [], P = t('kv.places');
+  $('#warnCard').innerHTML = ws.map(w => `<div class="warn-item"><span class="warn-level ${/주의보/.test(w.level) ? 'adv' : ''}">${escapeHTML(warnName(w.type, w.level))}</span><div><div>${escapeHTML((w.areas || []).slice(0, 4).join(', '))}</div><small class="muted">${fmtTime(w.since)}</small></div></div>`).join('') + pwHTML;
+  // 인덱스는 loadCore에서 만든 Map으로 조회 (renderRegion은 핫패스: 전수 filter 금지)
   const sggOfSido = state.idx.sggBySido.get(String(state.sido)) || [], emdOfSgg = state.idx.emdBySgg.get(String(state.sgg)) || [];
-  // 09-04: 지역 정보(kv) 행은 '이 지역은' 서랍의 취약 인구 블록으로 이동(docs/08 §3 한 항목 한 집). 패널엔 비움.
-  $('#regionKv').innerHTML = kv.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('');
-  $('#regionKv').hidden = !kv.length;
   $('#regionNote').innerHTML = state.level === 'emd'
-    ? (ws.length ? `<b>${t('note.warn', { w: ws.map(w => warnName(w.type, w.level)).join(', ') })}</b>` : `<small class="muted">${t('note.calm')}</small>`)
+    ? (ws.length ? `<b>${t('note.warn', { w: ws.map(w => warnName(w.type, w.level)).join(', ') })}</b>` : `<small class="muted">${t(warnFresh() ? 'note.calm' : 'risk.unknown')}</small>`)
     : `<small class="muted">${state.level === 'sido' ? t('note.pickSgg') : t('note.pickEmd')}</small>`;
   const ch = $('#regionChildren'); ch.innerHTML = '';
   let kids = [];

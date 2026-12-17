@@ -148,7 +148,7 @@ def fetch_weather(sgg, prev):
 
 # --------------------------------------------------------------------------- 2. 기상특보
 WARN_TYPES = ["폭풍해일", "호우", "태풍", "강풍", "대설", "한파", "폭염", "건조", "풍랑", "해일", "황사"]
-_WARN_RE = re.compile(r"(" + "|".join(WARN_TYPES) + r")\s*(경보|주의보)\s*[:：]\s*([^\n\r]+)")
+_WARN_RE = re.compile(r"(" + "|".join(WARN_TYPES) + r")\s*(중대경보|경보|주의보)\s*[:：]\s*([^\n\r]+)")
 
 
 _SEA_RE = re.compile(r"바다|해상|먼바다|앞바다|평수구역")
@@ -160,24 +160,77 @@ def _sido_abbr(s):
     return s[0] + s[2] if s[:2] in ("경상", "충청", "전라") and len(s) > 2 else s[:2]
 
 
-def match_area_codes(area_text, sgg):
-    """Best-effort mapping of KMA area text (e.g. '서울', '경기도(수원, 성남)', '전북(진안)') to sgg codes.
-    해상 구역(먼바다 등)은 육지 시군구에 매칭하지 않는다 — '남해동부먼바다'가 남해군에 걸리던 오탐 방지."""
-    if _SEA_RE.search(area_text):
+# 통보문은 시·군을 쪼개 부르기도 한다(여주동남부·구례산간·완도여서도). 이름이 시·군으로 시작하지 않는 섬·권역만 따로 적는다.
+_AREA_ALIAS = {"울릉도.독도": ["울릉군"], "서해5도": ["옹진군"], "흑산도.홍도": ["신안군"], "거문도.초도": ["여수시"], "추자도": ["제주시"],
+               "서울동남권": ["서초구", "강남구", "송파구", "강동구"], "서울동북권": ["도봉구", "노원구", "강북구", "성북구", "동대문구", "중랑구", "성동구", "광진구"],
+               "서울서남권": ["강서구", "양천구", "구로구", "영등포구", "동작구", "관악구", "금천구"], "서울서북권": ["은평구", "종로구", "마포구", "서대문구", "중구", "용산구"]}
+_GWANGJU_GU = {"동구", "서구", "남구", "북구", "광산구"}   # 2026-07 광주+전남 통합 뒤에도 통보문은 '광주'·'전라남도'를 따로 부른다
+
+
+def split_areas(s):
+    """괄호 밖의 쉼표로만 나눈다 — '전라남도(신안(흑산면제외), 진도)'처럼 괄호가 겹치는 통보문 대응."""
+    out, depth, cur = [], 0, ""
+    for ch in s or "":
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth <= 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [x.strip() for x in out + [cur] if x.strip()]
+
+
+def _sido_rows(base, sgg):
+    if not base:
         return []
+    if base in ("광주", "전라남도", "전남"):
+        return [r for r in sgg if _sido_abbr(r.get("sido_name")) == "전남" and (r["name"] in _GWANGJU_GU) == (base == "광주")]
+    return [r for r in sgg if base in r.get("sido_name", "") or _sido_abbr(r.get("sido_name")) == _sido_abbr(base)]
+
+
+def _city_rows(token, rows):
+    """구역 이름 하나 → (그 이름으로 시작하는 시·군·구들, 시·군 전체를 부른 것인지). 여러 이름이 맞으면 가장 긴 이름."""
+    token = re.sub(r"\(.*\)", "", token).strip()
+    if token in _AREA_ALIAS:
+        return [r for r in rows if r["name"] in _AREA_ALIAS[token]], token.startswith("서울")
+    best, hit = "", []
+    for r in rows:
+        nm = r["name"]
+        city = nm.split("시")[0] if re.search(r"시.+구$", nm) else nm[:-1] if len(nm) > 2 else nm   # 수원시장안구→수원
+        if token.startswith(city):
+            if len(city) > len(best):
+                best, hit = city, []
+            if city == best:
+                hit.append(r)
+    return hit, token in (best, best + "시", best + "군", best + "구")
+
+
+def match_area_codes(area_text, sgg):
+    """기상청 구역 하나('서울', '경기도(수원, 용인남부)', '대구(군위 제외)') → 시군구 코드.
+    해상 구역은 육지에 매칭하지 않는다('남해동부먼바다'가 남해군에 걸리던 오탐). 시·군의 일부만 부르면 그 시·군 전체로 본다.
+    '제외'는 나머지 전부이고, 일부만 제외된 시·군(구례산간 제외)은 남은 지역이 있으므로 계속 포함한다."""
+    if _SEA_RE.search(re.sub(r"\(.*", "", area_text)):
+        return []
+    m = re.match(r"([^(]*)(?:\((.*)\))?\s*$", area_text.strip(), re.S)
+    base, inner = (m.group(1).strip(), m.group(2)) if m else (area_text.strip(), None)
+    rows = _sido_rows(base, sgg)
+    if not rows:   # 시·도 없이 부른 섬·시군
+        return sorted(str(r["code"]) for r in _city_rows(base, sgg)[0]) if base in _AREA_ALIAS else []
+    if not inner:
+        return sorted(str(r["code"]) for r in rows)
+    tokens = split_areas(inner)
+    if tokens and re.search(r"[^(]\s*제외$", tokens[-1]):
+        tokens[-1] = re.sub(r"\s*제외$", "", tokens[-1])
+        out = {str(r["code"]) for t in tokens for hit, whole in [_city_rows(t, rows)] if whole for r in hit}
+        return sorted(str(r["code"]) for r in rows if str(r["code"]) not in out)
     codes = set()
-    base = re.sub(r"\(.*?\)", "", area_text).strip()
-    inner = " ".join(re.findall(r"\((.*?)\)", area_text))
-    for row in sgg:
-        sn, nm = row.get("sido_name", ""), row.get("name", "")
-        sido_hit = bool(base) and (base in sn or _sido_abbr(sn) == _sido_abbr(base))   # 10-15: 경상북도≠경상남도
-        if inner:
-            if sido_hit and nm and nm.rstrip("시군구") in inner:
-                codes.add(str(row["code"]))
-        elif sido_hit:
-            codes.add(str(row["code"]))
-        elif nm and nm in area_text:
-            codes.add(str(row["code"]))
+    for t in tokens:
+        hit, _ = _city_rows(t, rows)
+        if t not in _AREA_ALIAS and (t.startswith(base) or not hit and _sido_abbr(t) == _sido_abbr(base)):   # '제주도산지'·'부산서부'처럼 시·도를 쪼갠 이름 — 어느 구인지 모르면 시·도 전체
+            hit = rows
+        if not hit:
+            log(f"::warning::특보 구역을 시군구로 못 바꿈: {base}({t})")
+        codes.update(str(r["code"]) for r in hit)
     return sorted(codes)
 
 
@@ -185,8 +238,7 @@ def parse_warn_text(text, sgg, since):
     items = []
     for m in _WARN_RE.finditer(text or ""):
         typ, level, body = m.group(1), m.group(2), m.group(3).strip()
-        # split on commas outside parentheses
-        raw_areas = [a.strip() for a in re.split(r",(?![^()]*\))", body) if a.strip()]
+        raw_areas = split_areas(body)
         codes = set()
         for a in raw_areas:
             codes.update(match_area_codes(a, sgg))
@@ -357,7 +409,7 @@ def fetch_landslide_sd(prev):
 
 # --------------------------------------------------------------------------- 3. 긴급재난문자
 def fetch_messages(prev):
-    sec = {"status": "ok", "items": []}
+    sec = {"updated": now_kst().isoformat(timespec="seconds"), "status": "ok", "items": []}   # updated: 화면이 구역별 신선도를 이 값으로 본다
     if not KEY_SAFETY:
         sec["status"] = "no_key"
         return sec

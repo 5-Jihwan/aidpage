@@ -59,7 +59,7 @@ def main() -> None:
     now = dt.datetime.now() - dt.timedelta(hours=1)
     call("기상청 초단기실황", "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst",
          dict(serviceKey=k, numOfRows=10, pageNo=1, dataType="JSON", base_date=now.strftime("%Y%m%d"), base_time=now.strftime("%H00"), nx=60, ny=127))
-    call("에어코리아", "https://apis.data.go.kr/B552584/ArpltnInfoInqireSvc/getCtprvnRltmMesureDnsty",
+    call("에어코리아", "https://apis.data.go.kr/B552584/ArpltnInforInqireSvc/getCtprvnRltmMesureDnsty",
          dict(serviceKey=k, returnType="json", numOfRows=5, pageNo=1, sidoName="서울", ver="1.0"))
     call("E-Gen 응급실", "https://apis.data.go.kr/B552657/ErmctInfoInqireService/getEmrrmRltmUsefulSckbdInfoInqire",
          dict(serviceKey=k, STAGE1="서울특별시", STAGE2="관악구", numOfRows=3, pageNo=1))

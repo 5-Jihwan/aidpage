@@ -1,14 +1,14 @@
 /* 선택·저장 동네·카카오·문장 카드 열기·격자·시설 층·범례·가까운 시설 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang } from './i18n.js?v=20261119a';
-import { hasGrid, meta as gridMeta, cells as gridCells, available as gridAttrs, show as showGrid, hide as hideGrid, fmt as gridFmt } from './grid.js?v=20261119a';
-import { stat } from './api.js?v=20260914b';
-import { initShelters, setActive as setShelters, setHeatmap as setShelterHeatmap, collect as collectShelters, HEAT_BANDS, kindName, nearest as nearestShelters } from './shelters.js?v=20261119a';
-import { $, $$, KOREA_CENTER, MQ_MOBILE, ensureEmd, state } from './app.js?v=20261119a';
-import { bboxOf, featuresWhere, fitTo, focusClip, map, openPopup, pipFeature, routeLinks, setLevelFilters, srcBadge, visiblePadding } from './app_map.js?v=20261119a';
-import { applyWindArrows, applyWxLayer } from './app_wx.js?v=20261119a';
-import { applyFolds, syncWizardLoc } from './app_wizard.js?v=20261119a';
-import { emdDisp, floodContext, renderCrumb, renderRegion, rn, warningsFor } from './app_panel.js?v=20261119a';
-import { getProfile, toast } from './app_ui.js?v=20261119a';
+import { t, getLang } from './i18n.js?v=20261217a';
+import { hasGrid, meta as gridMeta, cells as gridCells, available as gridAttrs, show as showGrid, hide as hideGrid, fmt as gridFmt } from './grid.js?v=20261217a';
+import { stat } from './api.js?v=20261217a';
+import { initShelters, setActive as setShelters, setHeatmap as setShelterHeatmap, collect as collectShelters, HEAT_BANDS, kindName, nearest as nearestShelters } from './shelters.js?v=20261217a';
+import { $, $$, KOREA_CENTER, MQ_MOBILE, ensureEmd, state } from './app.js?v=20261217a';
+import { bboxOf, featuresWhere, fitTo, focusClip, map, openPopup, pipFeature, routeLinks, setLevelFilters, srcBadge, visiblePadding } from './app_map.js?v=20261217a';
+import { applyWindArrows, applyWxLayer } from './app_wx.js?v=20261217a';
+import { applyFolds, syncWizardLoc } from './app_wizard.js?v=20261217a';
+import { emdDisp, floodContext, renderCrumb, renderRegion, rn, warningsFor } from './app_panel.js?v=20261217a';
+import { getProfile, toast } from './app_ui.js?v=20261217a';
 
 export function selectSido(code) {
   Object.assign(state, { level: 'sido', sido: String(code), sgg: null, emd: null });
@@ -27,7 +27,7 @@ export async function selectEmd(code) {
   await ensureEmd(); setLevelFilters();
   const fs = featuresWhere(state.geo.emd, 'code', code); if (fs.length) fitTo(fs); else map.flyTo({ center: [e.lon, e.lat], zoom: 13 });
   pushRecent(String(code)); if (state.wxmap === 'wind') applyWindArrows(true);
-  renderAll(); syncWizardLoc();
+  renderAll();
   // 자동 이동(홈 복원·공유 링크)은 사용자가 내려 둔 시트를 다시 올리지 않는다 (09-07: "내려도 올라온다")
   if (matchMedia(MQ_MOBILE).matches && !state._autoNav) { $('#panel').classList.remove('is-collapsed'); }
 }
@@ -47,7 +47,7 @@ export function resetNation() {
   setLevelFilters(); map.flyTo({ center: KOREA_CENTER, zoom: 5.6, duration: 900 }); renderAll();
 }
 
-export function renderAll() { renderCrumb(); renderRegion(); syncShelterLayers(); syncGrid(); renderHome(); }
+export function renderAll() { renderCrumb(); renderRegion(); syncShelterLayers(); syncGrid(); renderHome(); syncWizardLoc(); }
 
 export const getHome = () => localStorage.getItem('safepic.home');
 
@@ -80,7 +80,7 @@ export async function openSimulator() {
   const b = $('#btnSim'); b.disabled = true;
   try {
     if (!_simMod) {
-      _simMod = await import('./access.js?v=20261119a');   // S0: 본 사이트는 문장 카드만(전국 미리 계산 읽기). 옛 시뮬레이터(sim.js·sim_worker)와 선 그리는 sim.html은 10-14 폐기 샌드박스 전용
+      _simMod = await import('./access.js?v=20261217a');   // S0: 본 사이트는 문장 카드만(전국 미리 계산 읽기). 옛 시뮬레이터(sim.js·sim_worker)와 선 그리는 sim.html은 10-14 폐기 샌드박스 전용
       _simMod.initAccess({ state, toast, t, stat, gridCells, collectShelters, nearestShelters, pipFeature, emdDisp, profile: getProfile });
     }
     await _simMod.openAccess();
@@ -195,7 +195,7 @@ export function initGridClick() {
 }
 
 export async function initShelterUI() {
-  state.shelters.avail = await initShelters(map);
+  state.shelters.avail = await initShelters(map); renderNearest();
   const box = $('#shsel'); if (!state.shelters.avail.length) { box.hidden = true; return; }
   box.hidden = false;
   const GROUPS = [
@@ -415,7 +415,7 @@ export async function renderNearest() {
   const list = await nearestShelters(origin, kinds, state.sido, 8, true);
   if (state.emd !== e.code) return;
   box.hidden = false;
-  box.innerHTML = `<h3>${t('sh.nearest')} <small class="muted">${useGps ? t('sh.fromGps') : t('sh.fromEmd')}</small></h3>` + (list.length ? list.map((x, i) => `<button type="button" class="near-item" data-i="${i}"><span class="near-ic">${x.k.icon}</span><span class="near-main"><b>${x.p.name || '-'}</b><small>${kindName(x.k)}${x.p.cap ? ` · ${x.p.cap}` : ''}</small></span><span class="near-walk mono">${t('sh.walk', { n: x.walk })}</span></button>`).join('') : `<div class="muted" style="font-size:.9rem">${t('sh.none')}</div>`);
+  box.innerHTML = `<h3>${t('sh.nearest')} <small class="muted">${useGps ? t('sh.fromGps') : t('sh.fromEmd')}</small></h3>` + (list.length ? list.map((x, i) => `<button type="button" class="near-item" data-i="${i}"><span class="near-ic">${x.k.icon}</span><span class="near-main"><b>${x.p.name || '-'}</b><small>${kindName(x.k)}${x.p.cap ? ` · ${x.p.cap}` : ''}</small></span><span class="near-walk mono">${t('sh.walk', { n: x.walk })}</span></button>`).join('') : `<div class="muted" style="font-size:.9rem">${t(list.failed ? 'rg.err' : 'sh.none')}</div>`);
   box.insertAdjacentHTML('beforeend', `${flood ? `<small class="near-note near-flood">${t('near.flood')}</small>` : ''}<small class="near-note">${t('sh.desig')}</small>`);
   applyFolds();
   $$('.near-item', box).forEach(b => b.addEventListener('click', () => { const x = list[+b.dataset.i]; map.flyTo({ center: x.c, zoom: 15.5, padding: visiblePadding() }); openPopup(x.c, `<b>${x.p.name || ''}</b><br><small>${x.p.addr || ''}${x.p.tel ? `<br>📞 <a href="tel:${x.p.tel}">${x.p.tel}</a>` : ''}</small>${routeLinks(x.c[0], x.c[1], x.p.name)}`, { fromPanel: true }); }));

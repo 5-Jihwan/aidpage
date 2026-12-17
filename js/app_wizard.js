@@ -1,22 +1,22 @@
 /* 지역 서랍·접힘·방문 집계·지원 찾기 마법사·결과·근거 조문·복지서비스·인쇄·규칙표 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang } from './i18n.js?v=20261119a';
-import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261119a';
-import { stat, getStatSummary } from './api.js?v=20260914b';
-import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261119a';
-import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261119a';
-import { escapeHTML, nameOf, rn, warnName, warningsFor } from './app_panel.js?v=20261119a';
-import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261119a';
-import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab } from './app_ui.js?v=20261119a';
-import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261119a';
+import { t, getLang, setLang } from './i18n.js?v=20261217a';
+import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261217a';
+import { stat, getStatSummary } from './api.js?v=20261217a';
+import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261217a';
+import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261217a';
+import { escapeHTML, nameOf, rn, warnName, warnFresh, warningsFor } from './app_panel.js?v=20261217a';
+import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261217a';
+import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab, setSit } from './app_ui.js?v=20261217a';
+import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261217a';
 
 export let _regionMod = null;
 
-export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261008a'));
+export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261217a'));
 
 export const HIDE_SUM_SIT = new Set(['evacuating', 'injury', 'house_flood', 'shop_flood']);
 
 export function regionCtx() {
-  return { state, t, getLang, rn, nameOf, warningsFor, warnName, gridCells, gridMeta, collect: collectShelters, escapeHTML, stat,
+  return { state, t, getLang, rn, nameOf, warningsFor, warnFresh, warnName, gridCells, gridMeta, collect: collectShelters, escapeHTML, stat,
     toggleKind: k => { state.shelters.active.add(k); saveShelterKinds(); syncShelterLayers(); renderLegend(activeShelterKinds()); },
     goFind: () => { setTab('find'); syncWizardLoc(); },
     onOpen: () => { applyDrawerFx(); }, onClose: () => { applyDrawerFx(); } };
@@ -117,14 +117,14 @@ export function syncWizardLoc() {
 
 export function readWizard() {
   const fd = new FormData($('#wizard'));
-  return { housing: fd.get('housing') || null, damage: fd.getAll('damage'), household: fd.getAll('household'), special_zone: $('#qSpecial').checked ? true : null, household_unknown: $('#qUnknown').checked, foreign: $('#qForeign').checked, event_end: fd.get('event_end') || null, today: new Date().toISOString().slice(0, 10), hazard: hazardOf(fd.getAll('damage')), proxy: $('#qProxy').checked, emd: state.emd, sgg: state.sgg };
+  return { housing: fd.get('housing') || null, damage: fd.getAll('damage'), household: fd.getAll('household'), special_zone: $('#qSpecial').checked ? true : null, household_unknown: $('#qUnknown').checked, foreign: $('#qForeign').checked, event_end: fd.get('event_end') || null, today: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), hazard: hazardOf(fd.getAll('damage')), proxy: $('#qProxy').checked, emd: state.emd, sgg: state.sgg };
 }
 
 export function encodeShare(inp) {
   const p = new URLSearchParams();
   if (inp.emd) p.set('emd', inp.emd); else if (inp.sgg) p.set('sgg', inp.sgg); if (inp.housing) p.set('h', inp.housing);
   if (inp.damage.length) p.set('d', inp.damage.join(',')); if (inp.household.length) p.set('f', inp.household.join(','));
-  if (inp.special_zone) p.set('sz', '1'); if (inp.event_end) p.set('end', inp.event_end); if (inp.proxy) p.set('p', '1'); if (inp.foreign) p.set('fr', '1'); p.set('l', getLang());
+  if (inp.special_zone) p.set('sz', '1'); if (inp.event_end) p.set('end', inp.event_end); if (inp.proxy) p.set('p', '1'); if (inp.foreign) p.set('fr', '1'); if (state.sit === 'no_news') p.set('s', 'no_news'); p.set('l', getLang());
   return '#r?' + p.toString();
 }
 
@@ -142,6 +142,7 @@ export async function applyShare(hash) {
   }
   if (!hash.startsWith('#r?')) return;
   const p = new URLSearchParams(hash.slice(3)), f = $('#wizard'); f.reset();
+  setSit(p.get('s') === 'no_news' ? 'no_news' : null);
   if (p.get('l') && p.get('l') !== getLang()) await applyLangParam(p.get('l'));   // 사전이 오기 전에 결과를 그리면 한국어로 남는다
   if (p.get('h')) { const r = f.querySelector(`input[name=housing][value=${p.get('h')}]`); if (r) r.checked = true; }
   (p.get('d') || '').split(',').filter(Boolean).forEach(v => { const c = f.querySelector(`input[name=damage][value=${v}]`); if (c) c.checked = true; });
@@ -149,7 +150,7 @@ export async function applyShare(hash) {
   $('#qSpecial').checked = p.get('sz') === '1'; $('#qProxy').checked = p.get('p') === '1'; $('#qForeign').checked = p.get('fr') === '1';
   if (p.get('end')) $('#qEnd').value = p.get('end');
   if (p.get('emd')) await selectEmd(p.get('emd')); else if (p.get('sgg')) await selectSgg(p.get('sgg'));
-  setTab('find'); f.requestSubmit();
+  setTab('find'); await runResult();
 }
 
 export function initHouseholdOpts() {
@@ -171,12 +172,14 @@ export function initWizard() {
   const f = $('#wizard');
   initWizardFunnel(f);
   f.addEventListener('submit', e => { e.preventDefault(); runResult(); });
-  f.addEventListener('reset', () => { $('#result').hidden = true; state.lastResult = null; history.replaceState(null, '', location.pathname); });
+  f.addEventListener('reset', () => { $('#result').hidden = true; state.lastResult = null; history.replaceState({ tab: state.tab }, '', location.pathname); });
+  $('#btnReset').addEventListener('click', () => setSit(null));   // '소식이 없어요'가 남아 있으면 다음 결과에서 신고 기한이 빠진다
   $('#btnFindHere').addEventListener('click', () => { setTab('find'); syncWizardLoc(); });
   syncWizardLoc();
 }
 
-export function runResult() {
+export async function runResult() {
+  if (!state.rules) await state._coreP;   // 첫 로드가 느릴 때 '규칙을 못 불러왔다'로 굳지 않게
   const inp = readWizard();
   if (!inp.housing && !inp.damage.length) { alert(t('wiz.need')); return; }
   if (!state.rules || !evaluate) { $('#result').hidden = false; $('#result').innerHTML = `<p>${t('ui.nodata')}</p>`; return; }
@@ -421,7 +424,7 @@ export function proxyHTML() {
 
 export function renderResult(res, inp) {
   const n = nameOf(), el = $('#result'); el.hidden = false;
-  const place = state.emd ? `${n.sidoName} ${n.sggName} ${n.emdName}` : t('res.noloc');
+  const place = state.sgg ? [n.sidoName, n.sggName, n.emdName].filter(Boolean).join(' ') : t('res.noloc');
   const dl = (res.deadlines || [])[0];
   const dlHTML = dl
     ? `<div class="deadline ${dl.days_left < 0 ? 'over' : ''}"><div class="d">${dl.days_left < 0 ? t('res.dl.over', { n: -dl.days_left }) : dl.days_left === 0 ? t('res.dl.today') : t('res.dl.d', { n: dl.days_left })}</div><div><b>${dl.label}</b><br><small class="muted">${t('res.dl.ext', { due: dl.due })}</small></div></div>`

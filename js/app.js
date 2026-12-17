@@ -1,16 +1,17 @@
 // AidPage — app.js (ES module, no build step)
-import { t, getLang, applyStatic } from './i18n.js?v=20261119a';
-import { stat } from './api.js?v=20260914b';
-import { initMap, map } from './app_map.js?v=20261119a';
-import { activeShelterKinds, getHome, initHome, initLegendDrag, renderAll, renderHome, renderLegend, resetNation, selectEmd } from './app_layers.js?v=20261119a';
-import { escapeHTML, renderCrumb, renderTip } from './app_panel.js?v=20261119a';
-import { applyRulesLang, buildLangButtons, initCards, initLang, initPWA, initPanel, initProfile, initPush, initSize, initWelcome, reportError, setTab } from './app_ui.js?v=20261119a';
-import { applyShare, initWizard, lawDoc, lawRefEn, renderRulesTable, renderSiteStats, statVisit, syncWizardLoc } from './app_wizard.js?v=20261119a';
-import { initSearch, initWxSel } from './app_wx.js?v=20261119a';
+import { t, getLang, applyStatic } from './i18n.js?v=20261217a';
+import { stat } from './api.js?v=20261217a';
+import { initMap, map } from './app_map.js?v=20261217a';
+import { activeShelterKinds, getHome, initHome, initLegendDrag, renderAll, renderHome, renderLegend, renderNearest, resetNation, selectEmd } from './app_layers.js?v=20261217a';
+import { escapeHTML, renderCrumb, renderTip } from './app_panel.js?v=20261217a';
+import { applyRulesLang, buildLangButtons, initCards, initLang, initPWA, initPanel, initProfile, initPush, initSize, initWelcome, reportError, setSit, setTab } from './app_ui.js?v=20261217a';
+import { applyShare, initWizard, lawDoc, lawRefEn, renderRulesTable, renderSiteStats, statVisit, syncWizardLoc } from './app_wizard.js?v=20261217a';
+import { initShelters } from './shelters.js?v=20261217a';
+import { initSearch, initWxSel } from './app_wx.js?v=20261217a';
 
 export let setRulesLang = () => {}, loadRules = null, evaluate = null, formatKRW = n => (n || 0).toLocaleString('ko-KR') + '원';
 
-try { const m = await import('./rules.js?v=20261008a'); loadRules = m.loadRules; evaluate = m.evaluate; if (m.formatKRW) formatKRW = m.formatKRW; if (m.setRulesLang) setRulesLang = m.setRulesLang; } catch (e) { console.warn('rules.js not available', e); }
+try { const m = await import('./rules.js?v=20261217a'); loadRules = m.loadRules; evaluate = m.evaluate; if (m.formatKRW) formatKRW = m.formatKRW; if (m.setRulesLang) setRulesLang = m.setRulesLang; } catch (e) { console.warn('rules.js not available', e); }
 
 export const $ = (s, r = document) => r.querySelector(s);
 
@@ -37,11 +38,18 @@ export async function getJSON(url, fallback = null) {
   try { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw 0; return await r.json(); } catch { return fallback; }
 }
 
+let _liveAt = 0;
+function loadLive() {
+  _liveAt = Date.now();
+  Promise.all(['weather', 'alerts', 'air', 'er'].map(k => getJSON(`data/live/${k}.json`)))
+    .then(([weather, alerts, air, er]) => { for (const [k, v] of Object.entries({ weather, alerts, air, er })) if (v) state.live[k] = v; state._coreP.then(() => { if (map) renderAll(); }); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && _liveAt && Date.now() - _liveAt > 10 * 60000) loadLive(); });   // 홈 화면 앱은 며칠씩 떠 있다
+
 export async function loadCore() {
   // 실시간(날씨·특보·응급실)은 부팅을 막지 않는다 — 도착하는 대로 화면에 반영.
   // 이걸 부팅 필수 3MB와 한 Promise.all에 묶었던 것이 "버벅임"의 절반이었다(09-02).
-  Promise.all([getJSON('data/live/weather.json'), getJSON('data/live/alerts.json'), getJSON('data/live/air.json'), getJSON('data/live/er.json')])
-    .then(([weather, alerts, air, er]) => { Object.assign(state.live, { weather, alerts, air, er }); state._coreP.then(() => { if (map) renderAll(); }); });
+  loadLive();
   const [sido, sgg, emdIdx, sggIdx, meta] = await Promise.all([
     getJSON('data/admin/kr_sido.geojson'), getJSON('data/admin/kr_sgg.geojson'),
     getJSON('data/admin/emd_index.json', []), getJSON('data/admin/sgg_index.json', []),
@@ -59,6 +67,7 @@ export async function loadCore() {
     const k = String(s.sido); const arr = state.idx.sggBySido.get(k); if (arr) arr.push(s); else state.idx.sggBySido.set(k, [s]);
   });
   state.sit = sessionStorage.getItem('safepic.sit') || null;
+  initShelters().then(a => { if (!state.shelters.avail.length) { state.shelters.avail = a; renderNearest(); } });
   getJSON('data/ref/psych_centers.json').then(j => { state.psych = j; });
   getJSON('data/ref/tips.json').then(j => { state.tips = j; renderTip(); });
   if (meta) { $('#aboutAdmin').textContent = `${meta.source || ''} ${meta.version || ''}`.trim(); $('#buildDate').textContent = meta.built || ''; }
@@ -101,7 +110,7 @@ addEventListener('afterprint', () => $$('details.acc, details.disc').forEach(d =
   applyStatic();
   document.title = t('doc.title');
   $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  const goStart = () => { setTab('now'); resetNation(); const w = $('#wizard'); if (w) { w.reset(); syncWizardLoc(); } const r = $('#result'); if (r) r.hidden = true; $('#mapHint').classList.remove('is-hidden'); if (state._welOpen) state._welOpen(); };
+  const goStart = () => { setSit(null); setTab('now'); resetNation(); const w = $('#wizard'); if (w) { w.reset(); syncWizardLoc(); } const r = $('#result'); if (r) r.hidden = true; $('#mapHint').classList.remove('is-hidden'); if (state._welOpen) state._welOpen(); };
   $('#brand').addEventListener('click', e => { e.preventDefault(); goStart(); });
   $('#btnStart').addEventListener('click', goStart);
   $('#linkRules').addEventListener('click', e => { e.preventDefault(); renderRulesTable(); $('#rulesTable').scrollIntoView({ behavior: 'smooth' }); });
@@ -119,7 +128,8 @@ addEventListener('afterprint', () => $$('details.acc, details.disc').forEach(d =
   initMap();
   await state._coreP; renderCrumb();
   let _restored = false;
-  const restore = async () => { if (_restored) return; _restored = true; await state._coreP; const auto = async fn => { state._autoNav = true; try { await fn(); } finally { state._autoNav = false; } }; if (location.hash) auto(() => applyShare(location.hash)); else if (getHome() && state.idx.byEmd.has(getHome())) setTimeout(() => auto(() => selectEmd(getHome())), 1200); };
+  const restore = async () => { if (_restored) return; _restored = true; await state._coreP; const auto = async fn => { state._autoNav = true; try { await fn(); } finally { state._autoNav = false; } }; if (location.hash) auto(() => applyShare(location.hash)); else if (getHome() && state.idx.byEmd.has(getHome())) setTimeout(() => { if (state.level === 'nation' && state.tab === 'now') auto(() => selectEmd(getHome())); }, 1200);   // 그새 다른 곳을 골랐으면 덮지 않는다
+  };
   map.once('idle', restore); setTimeout(restore, 6000);
   renderHome();
 })();

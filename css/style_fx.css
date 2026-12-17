@@ -151,9 +151,6 @@ html.big .wcard b{font-size:1.1rem} html.big .wcard small{font-size:.9rem}
 .prep-head b{font-family:var(--mono);color:var(--ink)}
 .prep-act{margin-top:5px;font-size:.86rem;color:var(--accent2);word-break:keep-all}
 /* 겹친 시설 목록 팝업 */
-.shpop-row{padding:6px 8px;margin-top:4px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:.85rem}
-.shpop-row:hover{background:var(--bg)}
-.shpop-row small{color:var(--mute);margin-left:4px}
 /* 워드마크: 두문자 A·P 강조 (사용자 타이포 제안의 AidPage 적용판) */
 .brand-name b{font-weight:800;font-size:1.18em;color:var(--accent)}
 .brand-name b:last-of-type{color:var(--gold)}
@@ -185,24 +182,8 @@ html.big .wcard b{font-size:1.1rem} html.big .wcard small{font-size:.9rem}
 .sim-row .lbl{font-weight:700;min-width:48px;font-family:var(--label)}
 .sim-val{flex:1;min-width:0;font-family:var(--mono);font-size:.84em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sim-val.muted{color:var(--mute);font-family:inherit}
-.sim .btn.is-picking{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 3px rgba(154,115,40,.18)}
-.sim-sel{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-weight:600;color:var(--ink);background:#fff}
 .sim .actions{display:flex;gap:8px;align-items:center;margin:10px 0 6px}
-.sim-res{display:grid;gap:8px;margin-top:8px}
-.sim-scn{font-size:.82rem;color:var(--mute);font-family:var(--mono)}
-.sim-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 13px}
-.sim-card.safe{border-color:var(--accent)}
-.sim-card h4{margin:0 0 4px;font-family:var(--label);font-size:1rem;display:flex;align-items:center;gap:8px}
-.sim-card h4 i,.sim-legend .ln{width:22px;height:0;border-top:3px solid #6b768a;display:inline-block;border-radius:0}
-.sim-card.short h4 i,.sim-legend .ln.short{border-top-style:dashed;border-color:#6b768a}
-.sim-card.safe h4 i,.sim-legend .ln.safe{border-color:var(--accent);border-top-width:4px}
-.sim-card .m{font-family:var(--mono);font-size:.88em;color:var(--ink)}
-.sim-card ul{margin:6px 0 0;padding-left:18px;font-size:.9rem;word-break:keep-all}
-.sim-card li.bad{color:var(--danger)} .sim-card li.warn{color:var(--gold)} .sim-card li.ok{color:var(--teal)} .sim-card li.muted{color:var(--mute)}
-.sim-gain{background:#e8f0fb;border-radius:10px;padding:8px 12px;font-size:.92rem;color:var(--accent2);word-break:keep-all}
 .sim-wait{padding:10px;color:var(--mute);font-size:.9rem} .sim-err{padding:10px 12px;border:1px solid var(--danger);border-radius:10px;color:var(--danger);font-size:.9rem;word-break:keep-all}
-.sim-legend{margin-top:10px} .sim-note{margin-top:8px;word-break:keep-all}
-body.map-pick #map .maplibregl-canvas{cursor:crosshair!important}
 
 .kakao-link{color:#3c1e1e;background:#fee500;border-radius:10px;padding:8px 12px;font-weight:700}
 
@@ -258,19 +239,10 @@ body.map-pick #map .maplibregl-canvas{cursor:crosshair!important}
 .rg-link{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--accent);padding:5px 0;border-bottom:1px dashed var(--line);text-decoration:none} .rg-link small{color:var(--mute);font-size:.66rem;white-space:nowrap}
 .rg-find{margin-top:8px;width:100%}
 .rg-src{font-size:.66rem;color:var(--mute);margin:12px 0 0;line-height:1.45}
-.rg-sido{margin:0 0 8px;font-size:.76rem} .rg-sido small{color:var(--mute);display:block;margin-bottom:3px}
-.rg-dist{display:inline-flex;align-items:center;gap:3px;margin-right:8px} .rg-dist i{font-style:normal} .rg-dist b{font-family:var(--mono);font-weight:500;color:var(--ink)}
 /* 패널 상단 요약 줄 */
 .rg-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
 .rg-sum-chips{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 /* 타입 칩 — 포켓몬식 이중 타입. 서열 없음 */
-.ty-pair{display:inline-flex;align-items:center;gap:2px}
-.ty-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid transparent}
-.ty-chip.sm{padding:2px 8px;font-size:.74rem}
-.ty-chip.ty-p{background:#e8effb;color:var(--accent2);border-color:#cfdcf4} .ty-chip.ty-p.lean{background:#fff;border:1px dashed #9db4dc;color:var(--accent2);font-weight:600} .ty-flag.lean{background:#f1f4f9;color:#566577;border:1px dashed #c9d2e0} .rg-dist.lean{opacity:.75} .ty-chip.ty-p.bold{box-shadow:0 0 0 2px rgba(26,95,196,.25)}
-.ty-chip.ty-s{background:#fbf3e4;color:var(--gold);border-color:#eadfc3} .ty-chip.ty-s.none{background:var(--bg2);color:var(--mute);font-weight:400}
-.ty-dot{font-style:normal;color:var(--mute);margin:0 2px}
-.ty-flag{font-family:var(--mono);font-size:.62rem;padding:1px 6px;border-radius:999px;background:var(--bg2);color:var(--mute);margin-left:2px} .ty-flag.edge{background:#fff3cd;color:#8a6d00}
 @media (max-width:900px), (max-width:1200px) and (orientation:portrait){ .drawer-r{display:none!important} .stage.has-drawer .maplibregl-ctrl-bottom-right,.stage.has-drawer .mapstack{right:8px} .rg-sum .desktop-only{display:none} }
 
 /* ---------- 시트 모드(폰·태블릿 세로): "지금 여기 / 이 지역은" 두 탭 (09-04) ---------- */
@@ -288,7 +260,6 @@ body.map-pick #map .maplibregl-canvas{cursor:crosshair!important}
   .rg-mobile .rg-link{min-height:40px;align-items:center;padding:8px 0}
   .rg-mobile .rg-row{min-height:40px;align-items:center}
   .rg-mobile .rg-filters .chip{padding:6px 11px;font-size:.82rem;min-height:var(--tap)}
-  .rg-mobile .rg-tags .ty-chip{font-size:.86rem}
 }
 /* 태블릿 세로: 블록 2열 */
 @media (min-width:601px) and (max-width:1200px) and (orientation:portrait){
@@ -302,27 +273,13 @@ body.map-pick #map .maplibregl-canvas{cursor:crosshair!important}
   .rg-row{grid-template-columns:1.2fr .7fr .9fr}
 }
 
-.ty-flag.basis{background:#e8effb;color:#0f4a9e}
 
 /* 왜 이 타입인가 (규칙 v1.1 값 대 임계) */
-.rg-dex{display:inline-block;margin:-4px 0 10px;font-size:.78rem;font-weight:700;color:var(--accent);text-decoration:none} .rg-dex:hover{text-decoration:underline}
-.rg-why{margin:2px 0 10px;font-size:.8rem;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
-.rg-why summary{cursor:pointer;color:var(--accent);font-weight:700;list-style:none} .rg-why summary::before{content:"ⓘ ";font-weight:400}
-.rg-why ul{margin:6px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px}
-.rg-why li{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;font-family:var(--mono);font-size:.76rem;color:var(--ink)} .rg-why li b{font-family:var(--font);font-weight:600;color:var(--text)}
-.rg-why li.calm{color:var(--mute)} .rg-why li.tip{font-family:var(--font);color:var(--mute);font-size:.72rem}
-.rg-ge{color:var(--gold);font-size:.7rem} .rg-why small{display:block;margin-top:6px;color:var(--mute);font-size:.68rem;line-height:1.4}
 .rg-row.kv b{font-weight:500}
 .linkish{border:0;background:none;padding:0;color:var(--accent);font-size:.84rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .rg-nums{margin-left:6px}
-@media (max-width:900px), (max-width:1200px) and (orientation:portrait){ .rg-why{font-size:.84rem} .rg-why li{font-size:.8rem} }
 
 /* v1.3 타입 칩: 자연·사회 위해 2슬롯 + '특징' 묶음 */
-.ty-chip.ty-s2{background:#e4f5ef;color:#0b7a5e;border-color:#c6e8db} .ty-chip.ty-s2.none{background:var(--bg2);color:var(--mute);font-weight:400}
-.ty-traits{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;margin-left:8px}
-.ty-feat-label{font-family:var(--mono);font-size:.64rem;color:var(--mute);letter-spacing:.04em}
-.ty-chip.ty-t{background:#fbf3e4;color:var(--gold);border-color:#eadfc3} .ty-chip.ty-t.none{background:var(--bg2);color:var(--mute);font-weight:400}
-.rg-why li.rg-feat-h{list-style:none;margin:6px 0 0 -18px;color:var(--mute);font-size:.8rem}
 
 /* A1a 결과 카드 v2: 먼저 할 일 상자 · 단계 · 접힘 (docs/42) */
 .first{border:2px solid var(--accent);border-radius:14px;padding:14px 16px 12px;margin-bottom:12px;background:#f2f6fd}

@@ -231,6 +231,8 @@ def fetch_er(sgg, prev):
                 break
     finally:
         ex.shutdown(wait=False, cancel_futures=True)
+    if errs and sec["status"] == "ok":
+        sec["status"] = "partial:err"   # 일부만 실패해도 'ok'로 두면 못 받은 시군구가 사라지고 재시도도 안 한다(12-17: 230건 중 60건 실패 → 55곳 빠짐)
     if not sec["by_sgg"]:
         sec = dict(prev or {}, status="error:egen")
     else:

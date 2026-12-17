@@ -57,14 +57,12 @@
 
 ## 주기 조정 (adaptive)
 
-GitHub cron 최소 간격은 5분입니다. 기본은 `*/30`. 호우/태풍/대설 경보가 발효되면 스크립트가
-`data/live/.hot`을 만들고 워크플로가 `::warning HOT` 주석을 남깁니다. 그때 수동으로:
+`live.yml`은 10분마다 예약돼 있고 평시에는 정시·30분 슬롯에만 수집합니다. 호우·태풍·대설 경보가 발효되면(12시간 안에 받은
+특보 기준) 스크립트가 `data/live/.hot`을 만들어 커밋하고, 그동안은 10분마다 수집합니다. 경보가 풀리면 파일을 지웁니다.
+GitHub 예약 실행은 실제로 하루 1~5회만 돌아서, Cloudflare 워커(`worker/src/wake.js`)가 같은 규칙으로 깨웁니다(비밀값 `GH_DISPATCH_TOKEN` 필요).
 
-1. `.github/workflows/live.yml`의 cron을 `"*/10 * * * *"`로 바꿔 커밋, 또는
-2. Actions 탭에서 `live-data` → Run workflow를 수동 실행.
-
-자동 전환은 워크플로가 스스로 파일을 고쳐야 하므로(권한·루프 위험) 의도적으로 제외했습니다.
-`.hot`은 `.gitignore` 대상이며 커밋되지 않습니다.
+`alerts.json`의 신선도는 맨 위 `updated`가 아니라 **섹션마다 있는 `updated`**로 판단합니다. 특보·예비특보·재난문자·산사태는 IP 제한 때문에
+운영자 PC(`fetch_sd_live.py`)에서만 받아지고, Actions는 실패해도 이전 값을 유지한 채 맨 위 시각만 새로 찍습니다.
 
 ## 히스토리 관리
 

@@ -1,5 +1,5 @@
 // AidPage — H3 grid layer for pilot districts. Shows only attributes that actually have data.
-import { getLang } from './i18n.js?v=20261119a';
+import { getLang } from './i18n.js?v=20261217a';
 export const ATTRS = [
   { id: 'shelter_min_walk', ko: '가까운 대피소 도보(분)', en: 'Walk to shelter (min)', unit: '분', unit_en: 'min', ramp: ['#eef2f8', '#9a7328'],
     def: '셀 가운데에서 가장 가까운 민방위 대피소까지 걸어가는 데 걸리는 추정 시간. 위험이 아니라 "대피에 걸리는 시간"입니다.', def_en: 'Estimated walking time from the cell centre to the nearest civil-defence shelter. Not a hazard — a measure of evacuation time.',
@@ -37,7 +37,7 @@ const cache = new Map(); let map = null, current = null, attr = null;
 export function initGrid(m) { map = m; }
 export async function hasGrid(sgg) {
   if (cache.has(sgg)) return !!cache.get(sgg);
-  try { let r = await fetch(`data/grid/${sgg}.geojson`, { cache: 'force-cache' }); if (!r.ok) r = await fetch(`data/grid/${sgg}.geojson`, { cache: 'reload' }); const fc = r.ok ? await r.json() : null; cache.set(sgg, fc); return !!fc; } catch { cache.set(sgg, null); return false; }
+  try { let r = await fetch(`data/grid/${sgg}.geojson`, { cache: 'force-cache' }); if (!r.ok) r = await fetch(`data/grid/${sgg}.geojson`, { cache: 'reload' }); const fc = r.ok ? await r.json() : null; cache.set(sgg, fc); return !!fc; } catch { return false; }
 }
 export function cells(sgg) { const fc = cache.get(sgg); return fc ? fc.features : []; }
 export function meta(sgg) { const fc = cache.get(sgg); return fc ? (fc.meta || {}) : {}; }

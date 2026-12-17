@@ -62,13 +62,14 @@ async function alerts(region, ctx) {
   const A = await ctx.alerts();
   if (!A) return out(`${label(region)} 특보 정보를 지금 불러오지 못했어요. 잠시 후 다시 물어봐 주세요.`, QR, siteCard(region));
   const lines = [];
-  const ws = (A.warnings && A.warnings.items || []).filter(w => matchWarn(w, region));
+  const at = A.warnings && A.warnings.updated;   // 맨 위 A.updated는 특보 수집이 실패해도 새로 찍힌다
+  const ws = fresh(at, 12) ? (A.warnings.items || []).filter(w => matchWarn(w, region)) : [];
   for (const w of ws) lines.push(`⚠ ${w.type || ''}${w.level || ''} ${w.since ? '(' + hhmm(w.since) + '~)' : ''}`.trim());
   const ls = (A.landslide && A.landslide.items || []).filter(it => it.region && (region.sidoOnly || it.region.includes(region.name)) && it.region.includes(region.sidoName) && fresh(it.at, 24));
   for (const it of ls) lines.push(`⛰ 산사태 ${it.level} (산림청, ${hhmm(it.at)})`);
   const pre = A.prewarn && !A.prewarn.none && A.prewarn.text && A.prewarn.text.includes(region.sidoShort) && fresh(A.prewarn.updated || A.prewarn.at, 36) ? '📋 예비특보: ' + A.prewarn.text.replace(/\s+/g, ' ').slice(0, 200) : '';
-  const stale = !fresh(A.updated, 3);
-  let text = `${label(region)} · ${A.updated ? hhmm(A.updated) + ' 기준' : ''}\n`;
+  const stale = !fresh(at, 3);
+  let text = `${label(region)}${fresh(at, 12) ? ` · ${hhmm(at)} 기준` : ''}\n`;
   text += lines.length ? lines.join('\n') : (stale ? '특보 정보 없음 (수집이 3시간 이상 지났어요)' : '지금 발효 중인 특보 없음');
   if (pre) text += '\n' + pre;
   const ms = msgsFor(A, region).slice(0, 2);
@@ -125,13 +126,13 @@ export function findRegion(text, idx) {
 }
 const label = r => r.sidoOnly ? r.sidoName : `${r.sidoShort} ${r.name}`;
 function matchWarn(w, r) {
-  const codes = w.area_codes || [], areas = w.areas || [];
-  if (r.sidoOnly) return codes.some(c => c.startsWith(r.sido)) || areas.some(a => a.includes(r.sidoShort));
-  return codes.includes(r.code) || codes.includes(r.sido) || areas.some(a => a.includes(r.name) || a === r.sidoName);
+  const codes = w.area_codes || [];
+  return r.sidoOnly ? codes.some(c => c.startsWith(r.sido)) : codes.includes(r.code);
 }
 function msgsFor(A, r) {
   const items = (A.messages && A.messages.items) || [];
-  return items.filter(m => { const g = (m.region || '').trim(); if (r.sidoOnly) return g.startsWith(r.sidoName) || g === '전국'; return g.includes(r.name) || g === r.sidoName || g.startsWith(r.sidoName + ' ') && !/[시군구]/.test(g.slice(r.sidoName.length + 1)) || g === '전국'; })
+  const here = g => { if (g === '전국') return true; if (!g.startsWith(r.sidoName)) return false; const rest = g.slice(r.sidoName.length).replace(/\s/g, ''); return r.sidoOnly || !rest || rest === '전체' || rest.startsWith(r.name) || r.name.startsWith(rest); };
+  return items.filter(m => fresh(m.time, 24) && (m.region || '').split(',').some(g => here(g.trim())))
     .sort((a, b) => String(b.time).localeCompare(String(a.time)));
 }
 const fmtMsg = m => { const g = (m.region || '').trim(); const where = g.includes(' ') ? g.replace(/^\S+\s/, '') : shortSido(g) || g; return `${hhmm(m.time)} [${where}] ${String(m.text || '').replace(/\s+/g, ' ').slice(0, 90)}`; };

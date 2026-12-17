@@ -1,12 +1,12 @@
 /* 탭·패널·PWA·프로필·토스트·푸시·글자 크기·언어·상황·첫 화면 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261119a';
-import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20260914b';
-import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261119a';
-import { renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261119a';
-import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261119a';
-import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261119a';
-import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261119a';
-import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261119a';
+import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261217a';
+import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20261217a';
+import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261217a';
+import { applyShare, encodeShare, renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261217a';
+import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261217a';
+import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261217a';
+import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261217a';
+import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261217a';
 
 export function setTab(tab) {
   if (!state._autoNav && !state._pop && tab !== state.tab) history.pushState({ tab }, '');   // 폰 '뒤로'가 사이트 밖으로 나가지 않게 화면 이동을 기록한다
@@ -20,7 +20,15 @@ export function setTab(tab) {
 }
 
 export function initPanel() {
-  addEventListener('popstate', e => { const s = e.state || {}; state._pop = true; try { setTab(s.tab || 'now'); } finally { state._pop = false; } const r = $('#result'); if (r) r.hidden = !(s.res && state.lastResult); });
+  const bare = h => h.replace(/&l=\w+$/, '');   // 언어는 지금 것을 따른다
+  addEventListener('popstate', async e => {
+    const s = e.state || {}, r = $('#result'), h = location.hash;
+    if (!e.state && /^#[gr]\?/.test(h)) { state._autoNav = true; try { await applyShare(h); } finally { state._autoNav = false; } return; }   // 같은 탭에서 다른 공유 링크를 연 경우
+    state._pop = true; try { setTab(s.tab || 'now'); } finally { state._pop = false; }
+    if (!s.res) { r.hidden = true; return; }
+    if (state.lastResult && bare(encodeShare(state.lastResult.inp)) === bare(h)) { renderResult(state.lastResult.res, state.lastResult.inp); return; }
+    state._autoNav = true; try { await applyShare(bare(h)); } finally { state._autoNav = false; }
+  });
   const p = $('#panel');
   const saved = +localStorage.getItem('safepic.panelW'); if (saved >= 320) document.documentElement.style.setProperty('--panel-w', saved + 'px');
   const rz = $('#panelResize'); let dragging = false;
@@ -128,7 +136,7 @@ export function reportError() {
 }
 
 export function initPWA() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20260914b').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20261217a').catch(() => {});
   let deferred = null; const row = $('#installRow');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!localStorage.getItem('safepic.installDismissed')) row.hidden = false; });
   $('#btnInstall').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; row.hidden = true; });
@@ -289,7 +297,7 @@ export function initLang() {
     document.title = t('doc.title');
     paint(); setRulesLang(getLang()); applyRulesLang(); renderAll(); renderTip(); if (state.meta) { $('#aboutAdmin').textContent = `${state.meta.source || ''} ${state.meta.version || ''}`.trim(); $('#buildDate').textContent = state.meta.built || ''; } syncWizardLoc(); if (state.shelters.avail.length) initShelterUI();
     if (map) { localizeLabels(); ['sgg-label', 'emd-label'].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'text-field', adminNameField())); if (map.getLayer('landmark-label')) map.setLayoutProperty('landmark-label', 'text-field', landmarkNameField()); applyWxLayer(); }
-    if (state.lastResult && evaluate) { state.lastResult.res = evaluate(state.rules, state.lastResult.inp, getLang()); renderResult(state.lastResult.res, state.lastResult.inp); }
+    if (state.lastResult && evaluate) { state.lastResult.res = evaluate(state.rules, state.lastResult.inp, getLang()); if (!$('#result').hidden) renderResult(state.lastResult.res, state.lastResult.inp); }
     if (state.tab === 'about') renderRulesTable();
   };
   $$('.lang-btn').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang, onLangChanged)));
@@ -316,9 +324,11 @@ export const AUTO = { evacuating: ['temp_housing', 'townhall', 'fire', 'water'],
 
 export const OPEN = { null: ['wx', 'near', 'er', 'grid'], past: ['near', 'ins', 'grid'], house_flood: ['near', 'wx', 'rep'], shop_flood: ['near', 'wx', 'rep'], evacuating: ['near', 'wx', 'rep', 'er'], before_rain: ['wx', 'grid', 'ins', 'near'], injury: ['er', 'near'], no_news: ['near'], heat_cold: ['near', 'wx'], proxy: ['near', 'wx'] };
 
+export function setSit(sit) { state.sit = sit; if (sit) sessionStorage.setItem('safepic.sit', sit); else sessionStorage.removeItem('safepic.sit'); }
+
 export function applySituation(sit, navigate) {
   const ev = $('#evacNow'); if (ev) ev.hidden = true;
-  state.sit = sit; if (sit) sessionStorage.setItem('safepic.sit', sit); else sessionStorage.removeItem('safepic.sit');
+  setSit(sit);
   state._foldOverride = {}; // 상황이 바뀌면 사용자가 손으로 접고 편 기록은 초기화
   const PP = getProfile();
   if (AUTO[sit]) { const extra = [...(PP.senior ? ['heat', 'cold'] : []), ...(PP.mob ? ['temp_housing'] : []), ...(PP.child || PP.senior ? ['er'] : [])]; [...AUTO[sit], ...extra].forEach(k => state.shelters.active.add(k)); saveShelterKinds(); }

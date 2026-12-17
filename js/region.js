@@ -141,7 +141,7 @@ async function renderInner() {
   const name = s.level === 'emd' ? n.emdName : s.level === 'sgg' ? n.sggName : n.sidoName;
   const ty = s.level === 'sgg' ? typeOf(s.sgg) : null;
   const ws = ctx.warningsFor(s.sgg, s.sido);
-  const warnTag = ws.length ? `<span class="tag danger">${esc(ctx.warnName(ws[0].type, ws[0].level))}${ws.length > 1 ? ` +${ws.length - 1}` : ''}</span>` : `<span class="tag teal">${t('rg.nowarn')}</span>`;
+  const warnTag = ws.length ? `<span class="tag danger">${esc(ctx.warnName(ws[0].type, ws[0].level))}${ws.length > 1 ? ` +${ws.length - 1}` : ''}</span>` : s.level === 'sido' ? '' : ctx.warnFresh() ? `<span class="tag teal">${t('rg.nowarn')}</span>` : `<span class="tag">${t('risk.unknown')}</span>`;   // 시·도 단위는 시군구 특보를 세지 않으므로 '없음'이라고 하지 않는다
   const [people, hist0, fac, sup] = await Promise.all([blockPeople(s), blockHistory(s), blockFacilities(s), blockSupport(s, ty)]);
   const hist = hist0 + blockInstitutions(s);
   root.innerHTML = `${mobile ? '' : `<div class="rg-head"><div><div class="eyebrow">${t('rg.eyebrow')}</div><h3>${esc(name)}</h3></div><button type="button" class="rg-x" aria-label="${t('rg.close')}">✕</button></div>`}
@@ -158,7 +158,6 @@ async function renderInner() {
 function applyTopic() { root.querySelectorAll('.rg-blk').forEach(b => { b.hidden = topic !== 'all' && b.dataset.topic !== topic; }); }
 export function init(c) { ctx = c; if (!init._esc) { init._esc = true; addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(true); }); } }
 export function isOpen() { return !!(root && !root.hidden); }
-export function isMobile() { return mobile; }
 /* opts.mobile=true → 시트 안 #regionMobile(두 번째 탭)에 그린다. 데스크톱은 오른쪽 #regionDrawer. */
 export async function open(c, opts) {
   ctx = c; mobile = !!(opts && opts.mobile);

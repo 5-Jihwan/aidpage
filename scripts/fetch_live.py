@@ -39,7 +39,7 @@ ALERT_SECTIONS = ("warnings", "prewarn", "messages", "river", "landslide", "quak
 
 def keep_fresh_sections(alerts: dict, prev: dict) -> list[str]:
     """실패(error:*)한 섹션이 직전 ok 데이터를 덮지 않게 되돌린다. 되돌린 섹션 이름 목록을 돌려준다.
-    화면 쪽 신선도 판정(3h)은 원래 updated 시각으로 그대로 이뤄지므로 오래된 데이터가 '최신'으로 보이진 않는다."""
+    화면·챗봇은 반드시 그 섹션의 updated로 신선도를 본다 — 맨 위 updated는 실패한 회차에도 새로 찍힌다."""
     kept = []
     for k in ALERT_SECTIONS:
         cur, old = alerts.get(k) or {}, (prev or {}).get(k) or {}
@@ -111,8 +111,10 @@ def main():
             save_json(ER_PATH, er)
 
     # adaptive cadence flag: active 호우/태풍/대설 경보 -> data/live/.hot
-    hot = any(i.get("level") == "경보" and i.get("type") in ("호우", "태풍", "대설")
-              for i in (alerts["warnings"].get("items") or []))
+    # 특보 수집이 끊긴 채 남은 옛 경보가 10분 주기를 붙잡지 않게 12시간 안에 받은 것만 본다
+    got = alerts["warnings"].get("updated") or ""
+    hot = got >= (now_kst() - timedelta(hours=12)).isoformat(timespec="seconds") and any(
+        i.get("level") == "경보" and i.get("type") in ("호우", "태풍", "대설") for i in (alerts["warnings"].get("items") or []))
     if hot:
         with open(HOT_FLAG, "w", encoding="utf-8") as f:
             f.write(alerts["updated"] + "\n")

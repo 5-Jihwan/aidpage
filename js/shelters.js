@@ -1,5 +1,5 @@
 // AidPage — shelters layer (대피소·쉼터). Loads lazily; silent when data is absent.
-import { t } from './i18n.js?v=20261119a';
+import { t } from './i18n.js?v=20261217a';
 const KINDS = [
   { id: 'civil_defense', ko: '민방위 대피시설', en: 'Civil-defense shelter', color: '#1a5fc4', icon: '🛡️' },
   { id: 'heat', ko: '무더위쉼터', en: 'Cooling center', color: '#c2447e', icon: '☀️' },
@@ -36,8 +36,9 @@ async function getJSON(url, big = false) {
   } catch { return null; }
 }
 
-export async function initShelters(m) {
-  map = m;
+let _kinds = null;
+export async function initShelters(m) { if (m) map = m; const k = await (_kinds = _kinds || loadKinds()); if (!k.length) _kinds = null; return k; }   // 지도 없이도 부를 수 있다 — 가까운 시설은 지도 서버가 죽어도 나와야 한다
+async function loadKinds() {
   index = await getJSON('data/shelters/index.json');
   // 인덱스에 없는 종류만 HEAD로 존재 확인 — style.load 경로라 직렬 금지, 병렬로
   const oks = await Promise.all(KINDS.map(async k => {
@@ -53,7 +54,7 @@ async function load(kind, sido) {
   let fc = null;
   if (index && index[kind]) { const p = index[kind][sido]; fc = p ? await getJSON('data/shelters/' + p, true) : { type: 'FeatureCollection', features: [] }; }
   else fc = await getJSON(`data/shelters/${kind}.geojson`, true);
-  cache.set(key, fc); return fc;
+  if (fc) cache.set(key, fc); return fc;   // 실패(null)는 기억하지 않는다
 }
 /* 시설 아이콘: 흰 원 + 시설색 링 + 이모지 (색점만으로는 종류 구분이 어렵다는 피드백 반영) */
 function ensureIcon(k) {
@@ -231,12 +232,13 @@ function spiderfy(lngLat, leaves, clusterId) {
       .setLngLat(lngLat).addTo(map);
   });
 }
-let _lastSig = null; // renderAll마다 불리므로 종류·시도·클립이 그대로면 수만 피처 재조립을 건너뛴다
+let _run = 0, _lastSig = null; // renderAll마다 불리므로 종류·시도·클립이 그대로면 수만 피처 재조립을 건너뛴다
 /** clip = { sig, keep(lon,lat) } — 있으면 keep이 참인 시설만 지도에 올린다 (아이콘 산재 방지) */
 export async function setActive(kinds, sido, clip = null) {
+  if (!map) return;   // 시설 목록은 지도보다 먼저 올 수 있다 — 지도가 준비되면 initShelterUI가 다시 부른다
   const sig = [...kinds].sort().join(',') + '|' + (sido || '') + '|' + (clip ? clip.sig : '');
   if (sig === _lastSig && map.getSource('sh-all')) return;
-  _lastSig = sig;
+  _lastSig = sig; const run = ++_run;
   activeKinds = new Set(kinds); currentSido = sido;
   unspiderfy();
   ensureAll();
@@ -244,7 +246,8 @@ export async function setActive(kinds, sido, clip = null) {
   for (const k of KINDS) {
     if (!activeKinds.has(k.id)) continue;
     const fc = await load(k.id, sido);
-    if (!fc) continue;
+    if (run !== _run) return;   // 기다리는 사이 다른 지역을 골랐다
+    if (!fc) { _lastSig = null; continue; }   // 못 받은 종류는 다음에 화면을 그릴 때 다시 받는다
     const ki = KIND_IDS.indexOf(k.id);
     for (const f of fc.features) {
       const c = f.geometry.coordinates;
@@ -260,9 +263,9 @@ const R = 6371000;
 function dist(a, b) { const toR = x => x * Math.PI / 180; const dLat = toR(b[1] - a[1]), dLon = toR(b[0] - a[0]); const s = Math.sin(dLat / 2) ** 2 + Math.cos(toR(a[1])) * Math.cos(toR(b[1])) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); }
 /** nearest N shelters of the active kinds to [lon,lat]; walking minutes at 67 m/min */
 export async function nearest(lonlat, kinds, sido, n = 3, perKind = false) {
-  const out = [];
+  const out = []; let failed = false;
   for (const kind of kinds) {
-    const fc = await load(kind, sido); if (!fc) continue;
+    const fc = await load(kind, sido); if (!fc) { failed = true; continue; }
     const k = KINDS.find(x => x.id === kind);
     let best = null;
     // 5km 원을 포함하는 위경도 상자로 선별 후에만 하버사인 (수만 피처 × 삼각함수 회피)
@@ -276,6 +279,6 @@ export async function nearest(lonlat, kinds, sido, n = 3, perKind = false) {
     }
     if (perKind && best) out.push(best);
   }
-  return out.sort((a, b) => a.d - b.d).slice(0, n);
+  return Object.assign(out.sort((a, b) => a.d - b.d).slice(0, n), { failed });
 }
 export { KINDS };

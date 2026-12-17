@@ -9,7 +9,7 @@
    캐시를 셸/데이터로 나눈 이유: 예전엔 참조·시설·격자까지 VERSION 캐시에 있어서,
    셸 버전을 올릴 때마다(하루 10여 회) 138MB 격자를 포함한 전부가 삭제·재다운로드됐다.
    버전을 타는 건 셸뿐이고, 데이터는 DATA_CACHE에서 배포와 무관하게 살아남는다. */
-const VERSION = 'safepic-20261119a';   // 앱 셸 전용 — 배포마다 바뀐다
+const VERSION = 'safepic-20261217a';   // 앱 셸 전용 — 배포마다 바뀐다
 const DATA_CACHE = 'safepic-data-8';   // 참조·시설·격자 — 셸 버전을 올려도 살아남는다. 시설을 다시 만들면 번호를 올려야 기존 방문자에게 감(cacheFirst는 한 번 받으면 갱신 안 함) — 2: 10-11 개편 구 빈칸 · 3: 10-14 광주·전남 응급실·미세먼지쉼터·광주 경찰서 빈칸 · 4: 10-14 Atlas v1.7(타입 v1.4.2·대피 접근 정의 통일) · 5: 10-14 전남 코드표 정정(시설)·대피 접근 hz_all · 6: 10-31 임시주거시설 잘못된 좌표 13건 제외·소방서 빈 시도 OSM 보충 · 7: 11-01 전 층 위치 정리 반영 대피 접근 재계산 · 8: 11-02 소방서 OSM 이름 정리
 const FONT_CACHE = 'safepic-fonts';
 const KEEP = [VERSION, DATA_CACHE, FONT_CACHE];
@@ -41,7 +41,8 @@ self.addEventListener('fetch', e => {
   if (p.includes('/data/live/')) { e.respondWith(networkFirst(req)); return; }
   if (p.includes('/fonts/')) { e.respondWith(fontCache(req)); return; }
   if (p.includes('/data/shelters/') || p.includes('/data/grid/') || p.includes('/data/admin/kr_emd')) { e.respondWith(cacheFirst(req, true)); return; }
-  if (p.includes('/data/') || p.includes('/rules/')) { e.respondWith(cacheFirst(req, false)); return; }
+  if (p.includes('/rules/')) { e.respondWith(networkFirst(req, DATA_CACHE)); return; }   // 금액·기한이 한 번 늦게 바뀌면 안 된다
+  if (p.includes('/data/')) { e.respondWith(cacheFirst(req, false)); return; }
   e.respondWith(networkFirst(req)); // html/css/js: always fresh when online, cached when not
 });
 async function fontCache(req) {
@@ -55,11 +56,17 @@ async function cacheFirst(req, bigData) {
   if (hit) { if (!bigData) refresh(req, c); return hit; }
   try { const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; } catch { return hit || Response.error(); }
 }
-async function networkFirst(req) {
-  const c = await caches.open(VERSION);
+async function networkFirst(req, name = VERSION) {
+  const c = await caches.open(name);
   // bypass the HTTP cache for the app shell so a fixed deploy reaches users immediately
   const fresh = new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' });
-  try { const r = await fetch(fresh); if (r.ok) c.put(req, r.clone()); return r; } catch { return (await c.match(req, { ignoreSearch: true })) || Response.error(); }
+  const net = fetch(fresh).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
+  net.catch(() => {});
+  try {
+    const r = await Promise.race([net, new Promise(ok => setTimeout(ok, 4000, null))]);
+    // 4초를 넘기면 같은 주소(?v= 포함)의 저장본만 쓴다 — 버전이 다른 모듈이 섞이면 앱이 깨진다
+    return r || (await c.match(req)) || await net;
+  } catch { return (await c.match(req, { ignoreSearch: true })) || Response.error(); }
 }
 function refresh(req, c) { fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); }).catch(() => {}); }
 
@@ -89,22 +96,19 @@ self.addEventListener('push', (e) => {
     try {
       const r = await fetch('data/live/alerts.json', { cache: 'no-cache' });
       const d = await r.json();
-      const hit = [];
-      for (const w of (d.warnings && d.warnings.items) || []) {
-        const codes = w.area_codes || [];
-        if (!reg || codes.includes(reg.sgg) || codes.some(c => String(c).slice(0, 2) === reg.sido))
-          hit.push(`${w.type} ${w.level}`);
-      }
+      const ws = (d.warnings && d.warnings.items) || [], has = (w, f) => (w.area_codes || []).some(c => f(String(c)));
+      const own = reg ? ws.filter(w => has(w, c => c === reg.sgg)) : ws;
+      const hit = own.length || !reg ? own : ws.filter(w => has(w, c => c.slice(0, 2) === reg.sido));
+      const where = !reg ? '' : own.length ? reg.sggName : reg.sidoName;   // 시·도 안 다른 곳의 특보에 내 시군구 이름을 붙이지 않는다
       const msgs = ((d.messages && d.messages.items) || []).filter(m => {
-        const rg = m.region || '';
-        return !reg || rg.includes(reg.sggName || '\u0000') || rg.includes(reg.sidoName || '\u0000') || /전국/.test(rg);
+        return !reg || (m.region || '').split(',').some(x => x.trim() === '전국' || (reg.sidoName && x.trim().startsWith(reg.sidoName)));
       });
       if (hit.length) {
-        title = `${reg && reg.sggName ? reg.sggName + ' — ' : ''}${hit[0]} 발효`;
+        title = `${where ? where + ' — ' : ''}${hit[0].type} ${hit[0].level} 발효`;
         body = '대피소 위치와 지금 할 일을 확인하세요.';
         tag = 'aidpage-warn';
       } else if (msgs.length) {
-        title = `${reg && reg.sggName ? reg.sggName + ' ' : ''}긴급재난문자`;
+        title = `${reg && reg.sidoName ? reg.sidoName + ' ' : ''}긴급재난문자`;
         body = (msgs[0].text || '').slice(0, 120);
         tag = 'aidpage-msg';
       }

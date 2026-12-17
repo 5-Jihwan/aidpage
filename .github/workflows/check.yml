@@ -11,6 +11,9 @@ on:
       - "data/ref/**"
       - "scripts/test_*.mjs"
       - "scripts/check_counts.py"
+      - "scripts/live_*.py"
+      - "scripts/test_*.py"
+      - "worker/**"
       - ".github/workflows/check.yml"
   pull_request:
   workflow_dispatch:
@@ -36,6 +39,12 @@ jobs:
 
       - name: Safety and translation tests
         run: node scripts/test_ui_rules.mjs
+
+      - name: Collector and worker tests
+        run: |
+          python scripts/test_warn_area.py
+          python scripts/test_egen_q.py
+          node worker/test_wake.mjs
 
       - name: Data checks
         run: |

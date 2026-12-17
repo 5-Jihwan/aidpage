@@ -1,11 +1,11 @@
 /* map · 3D 지형·건물 · 라벨 · 팝업 · 행정 경계·포커스 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, ttsLang } from './i18n.js?v=20261119a';
-import { initGrid, setExtrude as setGridExtrude } from './grid.js?v=20261119a';
-import { $, KOREA_CENTER, MQ_MOBILE, ensureEmd, formatKRW, state } from './app.js?v=20261119a';
-import { initGridClick, initShelterUI, selectEmd, selectSgg, selectSido } from './app_layers.js?v=20261119a';
-import { acc, applyDrawerFx } from './app_wizard.js?v=20261119a';
-import { nameOf, rn } from './app_panel.js?v=20261119a';
-import { applyTyphoon, applyWxLayer } from './app_wx.js?v=20261119a';
+import { t, getLang, ttsLang } from './i18n.js?v=20261217a';
+import { initGrid, setExtrude as setGridExtrude } from './grid.js?v=20261217a';
+import { $, KOREA_CENTER, MQ_MOBILE, ensureEmd, formatKRW, state } from './app.js?v=20261217a';
+import { initGridClick, initShelterUI, selectEmd, selectSgg, selectSido } from './app_layers.js?v=20261217a';
+import { acc, applyDrawerFx } from './app_wizard.js?v=20261217a';
+import { nameOf, rn } from './app_panel.js?v=20261217a';
+import { applyTyphoon, applyWxLayer } from './app_wx.js?v=20261217a';
 
 export let map;
 
@@ -29,6 +29,7 @@ export async function locateMe() {
   const done = () => { btn.classList.remove('is-busy'); btn.disabled = false; };
   navigator.geolocation.getCurrentPosition(async pos => {
     const lon = pos.coords.longitude, lat = pos.coords.latitude;
+    await state._coreP;   // 경계 자료가 오기 전이면 '대한민국 밖'으로 나온다
     const sd = featureAt(state.geo.sido, lon, lat);
     if (!sd) { done(); alert(t('gps.outside')); return; }
     const sg = featureAt(state.geo.sgg, lon, lat, f => String(f.properties.sido_code) === String(sd.properties.code));

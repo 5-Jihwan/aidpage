@@ -1,9 +1,7 @@
 /* AidPage API Worker — on-demand proxy for keys that must not live in the browser.
    Routes
-     GET /health                      → { status:"ok", has:{bigkinds,law,kma} }
-     GET /news?sgg=11620&lang=ko      → BigKinds: 7-day disaster news for a district   (KV 60 min)
-     GET /law?mst=...&art=...         → 국가법령정보: one article's text                  (KV 24 h)
-     GET /radar  /sat                 → KMA API hub image passthrough                   (KV 10 min)
+     GET /health                      → { status:"ok", has:{egen,wake} }
+     GET /er?sgg=&sido=&name=         → 응급실 실시간 가용병상(E-Gen)                    (KV 3 min)
      POST /kakao/skill                → 카카오톡 채널 챗봇(오픈빌더 스킬 서버), src/kakao.js      (키 불필요)
    Every route answers the same envelope as fetch_live.py: { status, updated, items|... }.
    status: "ok" | "no_key" | "error:<code>" | "rate_limited". Missing key never throws. */
@@ -11,10 +9,9 @@
 import { kakaoSkill } from './kakao.js';
 export { Store } from './store.js';
 import { wakeLive } from './wake.js';
-const VERSION = '0.3.5';
+const VERSION = '0.3.6';
 const store = env => env.STORE.get(env.STORE.idFromName('global'));   // 10-15: 집계·제보 = Durable Object(store.js)
-const TTL = { news: 3600, law: 86400, radar: 600, er: 180 };
-const RATE = { perMin: 30 };
+const TTL = { er: 180 };
 const ER_DAILY_MAX = 150;  // E-Gen 일 1,000건 중 Actions 수집(~750건)을 빼고 워커 몫
 
 export default {
@@ -33,11 +30,8 @@ export default {
 
     try {
       switch (url.pathname) {
-        case '/health': return json({ status: 'ok', version: VERSION, updated: now(), has: { bigkinds: !!env.BIGKINDS_KEY, law: !!env.LAW_OC, kma: !!env.KMA_APIHUB_KEY, serp: !!env.SERPAPI_KEY, egen: !!env.DATA_GO_KR_KEY, wake: !!env.GH_DISPATCH_TOKEN } }, 200, cors);
-        case '/news': return json(await news(url, env), 200, cors);
+        case '/health': return json({ status: 'ok', version: VERSION, updated: now(), has: { egen: !!env.DATA_GO_KR_KEY, wake: !!env.GH_DISPATCH_TOKEN } }, 200, cors);
         case '/er': return json(await er(url, env), 200, cors);
-        case '/law': return json(await law(url, env), 200, cors);
-        case '/radar': case '/sat': return image(url.pathname.slice(1), env, cors);
         case '/reports': return json(await reports(url, env), 200, cors);
         case '/report': return json(await report(req, env, ip), 200, cors);
         case '/report/flag': return json(await flag(req, env, ip), 200, cors);
@@ -79,25 +73,6 @@ async function cached(env, key, ttl, producer) {
   return fresh;
 }
 
-/* ---------- /news — BigKinds ---------- */
-const DISASTER_Q = '(침수 OR 호우 OR 태풍 OR 산사태 OR 폭염 OR 한파 OR 대설 OR 지진 OR 싱크홀 OR 지반침하 OR 대피 OR 재난지원금 OR 특별재난지역)';
-async function news(url, env) {
-  const sgg = url.searchParams.get('sgg') || '', name = (url.searchParams.get('name') || '').slice(0, 40);
-  if (!/^\d{5}$/.test(sgg) || !name) return { status: 'error:400', updated: now(), items: [] };
-  if (!env.BIGKINDS_KEY) return { status: 'no_key', updated: now(), items: [] };
-  return cached(env, `news:${sgg}:${name}`, TTL.news, async () => {
-    const to = new Date(), from = new Date(Date.now() - 7 * 86400000);
-    const d = x => x.toISOString().slice(0, 10);
-    const body = { access_key: env.BIGKINDS_KEY, argument: { query: `"${name}" AND ${DISASTER_Q}`, published_at: { from: d(from), until: d(to) }, sort: { date: 'desc' }, return_from: 0, return_size: 8, fields: ['title', 'published_at', 'provider', 'news_id', 'hilight'] } };
-    const r = await fetch('https://tools.kinds.or.kr/search/news', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) return { status: `error:${r.status}`, updated: now(), items: [] };
-    const j = await r.json();
-    const docs = (j.return_object && j.return_object.documents) || [];
-    // title/provider/date/link only — no body text is stored or re-served (BigKinds terms)
-    return { status: 'ok', updated: now(), total: j.return_object && j.return_object.total_hits, items: docs.map(x => ({ title: x.title, at: x.published_at, provider: x.provider, id: x.news_id, url: `https://www.bigkinds.or.kr/v2/news/newsDetailView.do?newsId=${encodeURIComponent(x.news_id)}` })) };
-  });
-}
-
 /* ---------- /er — 응급실 실시간 가용병상 (중앙응급의료센터 E-Gen) ----------
    fetch_live.py의 fetch_er와 같은 API·같은 행 형태({id,name,tel,beds,or,ct,mri,icu,at}).
    시군구당 3분 KV 캐시 + 일 상한(ER_DAILY_MAX)으로 E-Gen 일 1,000건 한도를 지킨다.
@@ -129,42 +104,6 @@ async function er(url, env) {
     }).filter(x => x.id);
     return { status: 'ok', updated: now(), rows };
   });
-}
-
-/* ---------- /law — 국가법령정보 ---------- */
-async function law(url, env) {
-  const mst = url.searchParams.get('mst') || '', art = (url.searchParams.get('art') || '').slice(0, 20);
-  if (!/^\d{1,8}$/.test(mst) || (art && !/^[제0-9의조항호목①-⑳ ]{1,20}$/.test(art))) return { status: 'error:400', updated: now() };   // 10-15 #13
-  if (!env.LAW_OC) return { status: 'no_key', updated: now() };
-  return cached(env, `law:${mst}:${art}`, TTL.law, async () => {
-    const q = new URLSearchParams({ OC: env.LAW_OC, target: 'law', MST: mst, type: 'JSON' });
-    const r = await fetch('https://www.law.go.kr/DRF/lawService.do?' + q);
-    if (!r.ok) return { status: `error:${r.status}`, updated: now() };
-    const j = await r.json();
-    const L = j['법령'] || {};
-    const arts = [].concat((L['조문'] && L['조문']['조문단위']) || []);
-    const pick = art ? arts.filter(a => String(a['조문번호']) === art.replace(/[^0-9]/g, '')) : arts.slice(0, 3);
-    return { status: 'ok', updated: now(), name: L['기본정보'] && L['기본정보']['법령명_한글'], effective: L['기본정보'] && L['기본정보']['시행일자'], articles: pick.map(a => ({ no: a['조문번호'], title: a['조문제목'], text: a['조문내용'], items: [].concat(a['항'] || []).map(h => h['항내용']).filter(Boolean) })) };
-  });
-}
-
-/* ---------- /radar /sat — KMA API hub image passthrough ---------- */
-async function image(kind, env, cors) {
-  if (!env.KMA_APIHUB_KEY) return json({ status: 'no_key', updated: now() }, 200, cors);
-  // 10-minute bucket so every viewer shares one upstream fetch
-  const bucket = Math.floor(Date.now() / 600000);
-  const key = `img:${kind}:${bucket}`;
-  const hit = await env.CACHE.get(key, 'arrayBuffer');
-  const headers = { ...cors, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' };
-  if (hit) return new Response(hit, { headers });
-  const src = kind === 'radar'
-    ? `https://apihub.kma.go.kr/api/typ03/cgi/rdr/nph-rdr_cmp_img?cmp=HSP&obs=ECHO&color=C4&qcd=HSP&tm=&size=800&map=HR&authKey=${env.KMA_APIHUB_KEY}`
-    : `https://apihub.kma.go.kr/api/typ03/cgi/sat/nph-gk2a_img?sat=G2&area=ko&ch=rgb-true&tm=&size=800&authKey=${env.KMA_APIHUB_KEY}`;
-  const r = await fetch(src);
-  if (!r.ok) return json({ status: `error:${r.status}`, updated: now() }, 200, cors);
-  const buf = await r.arrayBuffer();
-  await env.CACHE.put(key, buf, { expirationTtl: TTL.radar });
-  return new Response(buf, { headers });
 }
 
 /* ---------- /reports /report /report/flag — 주민 제보 (text only, per-district, 7-day expiry) ---------- */
@@ -322,14 +261,10 @@ async function statSummary(req, env) {
   if (!days) {
     const list = [];
     for (let i = 0; i < nDays; i++) list.push(kstDate(Date.now() - i * 86400e3));
-    const sidoKeys = (await env.CACHE.list({ prefix: 'stat:sido:' })).keys.map(k => k.name.slice(10)); // 10-15 이전 시도 코드(KV)
-    const evs = [...STAT_EVS, ...sidoKeys.map(c => `sub_sido_${c}`)];
     const dob = await store(env).scan('stat:2');   // DO 일별 카운터 전부(stat:YYYY-…)
-    const legacy = list.filter(d => d <= '2026-10-15');   // KV엔 10-15까지만 있다
     days = {};
     for (const d of list) {
       const row = {};
-      if (legacy.includes(d)) await Promise.all(evs.map(async ev => { const v = await env.CACHE.get(`stat:${d}:${ev}`); if (v) row[ev] = +v; }));
       for (const [k, n] of Object.entries(dob)) if (k.startsWith(`stat:${d}:`)) { const ev = k.slice(16); row[ev] = (row[ev] || 0) + n; }
       if (Object.keys(row).length) days[d] = row;
     }

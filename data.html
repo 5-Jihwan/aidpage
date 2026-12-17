@@ -21,7 +21,7 @@ pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;paddin
 <main>
   <p style="margin:18px 0 0"><a href="./">← AidPage</a> · <a href="status.html">자료 상태</a> · <a href="https://github.com/5-Jihwan/aidpage">GitHub</a></p>
   <h1>공개 데이터 안내</h1>
-  <p class="lead">AidPage에는 서버 API가 없습니다. 사이트가 쓰는 파일이 곧 공개 데이터이고, 아래 주소에서 그대로 받을 수 있습니다. 개인정보는 어디에도 없습니다.</p>
+  <p class="lead">서버 API는 따로 없고, 사이트가 쓰는 파일을 아래 주소에서 그대로 받을 수 있습니다. 파일에 개인정보는 들어 있지 않습니다.</p>
   <p class="lead"><small>No server API — the site's own static JSON files are the public data. Base URL: <code>https://5-jihwan.github.io/aidpage/</code></small></p>
 
   <h2>1. 지원 규칙 <small>— 재난 지원 제도를 조건·금액·근거·기한으로</small></h2>
@@ -43,7 +43,7 @@ pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;paddin
   "conditions": { "housing": ["own","rent"], "damage": ["flood"], "special_zone": null },   // 키마다 교집합(AND of any-of)
   "channel": "auto_after_report | apply", "deadline_days_after_event": 10,
   "where": "…", "docs": ["…"], "basis": "규정 별표1 …", "basis_url": "https://www.law.go.kr/…",
-  "rate_asof": "2026-08-19", "confidence": "verified | reported | estimate",          // 원문 확인 / 보도 기반 / 추정
+  "rate_asof": "2026-08-19", "confidence": "verified | reported | estimate",          // 원문 확인 / 보도 기준 / 추정
   "law": { "mst": "279945", "name": "…", "art": "제4조", "annex": "별표1" } }</pre>
   <small>판정 엔진은 의존성 없는 ES 모듈 <code>js/rules.js</code>의 <code>evaluate(rules, input, lang)</code> 하나입니다. 브라우저와 Node에서 같은 코드가 돕니다.</small>
 
@@ -68,9 +68,9 @@ pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;paddin
 
   <div class="box">
     <b>쓰실 때</b><br>
-    · 결과는 "해당 가능성"입니다. AidPage는 심사하지 않으며 최종 판단은 관할 지자체입니다.<br>
-    · 침수 이력은 "조사된 침수"의 기록입니다. 기록이 없다는 것이 안전하다는 뜻은 아닙니다.<br>
-    · 도보 시간은 도로가 아니라 직선거리(67 m/분) 기준입니다.<br>
+    · 결과는 받을 가능성이 있는 지원입니다. AidPage는 심사하지 않으며 최종 판단은 시·군·구가 합니다.<br>
+    · 침수 이력은 신고·조사된 침수만 담고 있어, 기록이 없어도 안전하다고 볼 수는 없습니다.<br>
+    · 도보 시간은 직선거리를 67 m/분으로 나눈 값이라 실제 길과 다를 수 있습니다.<br>
     · 원천 자료는 각 제공 기관의 이용 조건(공공누리 등)을 따릅니다. 이 저장소의 라이선스 표기는 준비 중입니다.<br>
     · 틀린 곳을 찾으셨다면 <a href="https://github.com/5-Jihwan/aidpage/issues/new/choose">GitHub 이슈</a>로 알려 주세요. 규칙 오류는 72시간 안에 고치는 것을 목표로 합니다.
   </div>

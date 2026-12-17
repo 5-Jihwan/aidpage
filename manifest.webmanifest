@@ -1,7 +1,7 @@
 {
- "name": "AidPage — 재난 지원제도 안내, 한 장으로",
+ "name": "AidPage · 재난 지원 찾기",
  "short_name": "AidPage",
- "description": "내 동네 오늘의 위험과, 내 상황에 맞는 재난 지원을 한 화면에.",
+ "description": "재난 피해를 입었을 때 받을 수 있는 지원과 신고 기한, 가까운 주민센터와 대피소를 알려 주는 무료 안내입니다.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

@@ -155,7 +155,7 @@ export function gridSrcText(gm, short) {
   if (short) return en ? `${flood} · ${dem} · MOIS registration` : `${flood} · ${dem} · 행안부 주민등록`;
   const res = gm.h3_res || 9;
   return en ? `H3 (res ${res}) cell aggregates · flood: ${flood}${ls} · slope: ${dem} (surface model) · population: MOIS registration by dong${gm.jumin_basis ? ' ' + gm.jumin_basis : ''} · shelter walk: straight-line to civil-defence shelters at 67 m/min. No record does not mean safe.`
-            : `격자(H3 res ${res}) 집계 · 침수: ${flood}${ls} · 경사: ${dem}(지표모델) · 인구: 행안부 주민등록(행정동${gm.jumin_basis ? ', ' + gm.jumin_basis : ''}) · 대피소 도보: 민방위 대피소 직선거리(67m/분). 이력이 없다는 것이 안전을 뜻하지 않습니다.`;
+            : `격자(H3 res ${res}) 집계 · 침수: ${flood}${ls} · 경사: ${dem}(지표모델) · 인구: 행안부 주민등록(행정동${gm.jumin_basis ? ', ' + gm.jumin_basis : ''}) · 대피소 도보: 민방위 대피소 직선거리(67m/분). 이력이 없어도 안전하다고 볼 수는 없습니다.`;
 }
 
 export function renderPrepare() {

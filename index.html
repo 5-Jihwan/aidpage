@@ -6,18 +6,18 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>AidPage · 재난 지원제도 안내, 한 장으로</title>
-<meta name="description" content="내 위치와 내 상황을 넣으면, 지금 할 일과 받을 수 있는 재난 지원이 한 화면에. 수요자 중심 재난 지원 큐레이션.">
-<meta property="og:title" content="AidPage · 재난 지원제도 안내">
-<meta property="og:description" content="내 동네 오늘의 위험과, 내 상황에 맞는 지원을 한 화면에.">
+<title>AidPage · 재난 지원 찾기</title>
+<meta name="description" content="재난 피해를 입었을 때 받을 수 있는 지원과 신고 기한, 가까운 주민센터와 대피소를 알려 주는 무료 안내입니다.">
+<meta property="og:title" content="AidPage · 재난 지원 찾기">
+<meta property="og:description" content="재난 피해를 입었을 때 받을 수 있는 지원과 신고 기한, 가까운 주민센터와 대피소를 알려 주는 무료 안내입니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://5-jihwan.github.io/aidpage/">
 <meta property="og:image" content="https://5-jihwan.github.io/aidpage/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AidPage · 재난 지원제도 안내">
-<meta name="twitter:description" content="내 동네 오늘의 위험과, 내 상황에 맞는 지원을 한 화면에.">
+<meta name="twitter:title" content="AidPage · 재난 지원 찾기">
+<meta name="twitter:description" content="재난 피해를 입었을 때 받을 수 있는 지원과 신고 기한, 가까운 주민센터와 대피소를 알려 주는 무료 안내입니다.">
 <meta name="twitter:image" content="https://5-jihwan.github.io/aidpage/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231a5fc4'/%3E%3Cg transform='translate(72 72) scale(0.7200)'%3E%3Cpath d='M256 40 96 104v152c0 108 68 176 160 216 92-40 160-108 160-216V104z' fill='%23fff'/%3E%3Ccircle cx='256' cy='176' r='30' fill='%231a5fc4'/%3E%3Crect x='228' y='228' width='56' height='150' rx='16' fill='%231a5fc4'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -40,10 +40,10 @@
     <div class="welcome-lang" id="welLang" role="group" aria-label="언어 / Language"></div>
     <div class="welcome-brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name"><b>A</b>id<b>P</b>age</span></div>
     <h1 class="h1" id="welH1" data-i18n="landing.h1">지금 어떤 상황이세요?</h1>
-    <p class="wel-lead" id="welLead" data-i18n="wel.lead">하나만 골라주세요. 상황에 맞는 것부터 보여드립니다. 입력은 서버로 가지 않습니다.</p>
+    <p class="wel-lead" id="welLead" data-i18n="wel.lead">하나를 고르면 상황에 맞는 안내부터 보여 드립니다.</p>
     <p class="fine xlat-note" data-i18n="wel.xlat"></p>
     <div class="welcome-grid" id="welGroups">
-      <button type="button" class="wcard" data-g="proxy"><span class="card-ic">👥</span><b data-i18n="wel.proxy">대신 확인해요</b><small data-i18n="wel.proxy.s">부모님·이웃 몫을 인쇄·공유</small></button>
+      <button type="button" class="wcard" data-g="proxy"><span class="card-ic">👥</span><b data-i18n="wel.proxy">대신 확인해요</b><small data-i18n="wel.proxy.s">가족·이웃·이장·복지사</small></button>
       <button type="button" class="wcard" data-g="damage"><span class="card-ic">🏚️</span><b data-i18n="wel.damage">피해를 입었어요</b><small data-i18n="wel.damage.s">지원금·신고 기한 확인</small></button>
       <button type="button" class="wcard" data-g="evac"><span class="card-ic">🚨</span><b data-i18n="wel.evac">지금 위험해요</b><small data-i18n="wel.evac.s">가까운 대피소·응급실</small></button>
       <button type="button" class="wcard" data-g="prep"><span class="card-ic">🌧️</span><b data-i18n="wel.prep">미리 대비하려고요</b><small data-i18n="wel.prep.s">동네 살피기·보험</small></button>
@@ -55,7 +55,7 @@
     <div class="welcome-loc" id="welLoc" hidden>
       <button type="button" class="btn btn-ghost btn-sm" id="welLocBack">← <span data-i18n="wel.back">뒤로</span></button>
       <h2 class="h1" data-i18n="wel.where">어디세요?</h2>
-      <p class="wel-lead" data-i18n="wel.where.s">가까운 대피소·응급실·지원은 동네 기준으로 찾습니다. 위치는 서버로 가지 않습니다.</p>
+      <p class="wel-lead" data-i18n="wel.where.s">가까운 대피소·응급실·지원을 동네 기준으로 찾습니다. 위치는 서버로 보내지 않습니다.</p>
       <button type="button" class="btn btn-primary btn-lg wel-gps" id="welGps" data-i18n="wel.gps">📍 내 위치로 찾기</button>
       <div class="wel-search">
         <input id="welSearch" type="search" autocomplete="off" data-i18n-ph="wel.search.ph" placeholder="동·읍·면 이름으로 찾기 (예: 신림동, 진안읍)" aria-label="지역 검색">
@@ -69,11 +69,11 @@
 
 <header class="top">
   <button class="icon-btn" id="btnPanel" data-i18n-title="drawer.title" aria-label="설정 메뉴" aria-controls="drawer" aria-expanded="false"><span class="bars"></span></button>
-  <div class="coach coach-top" id="sizeCoach" hidden><span data-i18n="size.coach">글씨가 작으면 여기서 키우세요</span><button type="button" class="coach-x" id="sizeCoachX" aria-label="닫기">×</button></div>
+  <div class="coach coach-top" id="sizeCoach" hidden><span data-i18n="size.coach">글씨 크기·언어는 여기(메뉴)에서 바꿀 수 있어요</span><button type="button" class="coach-x" id="sizeCoachX" aria-label="닫기">×</button></div>
   <a class="brand" href="#" id="brand">
     <span class="brand-mark" aria-hidden="true"></span>
     <span class="brand-name"><b>A</b>id<b>P</b>age</span>
-    <span class="brand-sub" data-i18n="brand.sub">재난 지원제도 안내, 한 장으로</span>
+    <span class="brand-sub" data-i18n="brand.sub">재난 피해 뒤, 받을 수 있는 지원 찾기</span>
   </a>
   <nav class="crumb" id="crumb" aria-label="지역 선택"></nav>
   <nav class="tabs" aria-label="화면">
@@ -132,9 +132,9 @@
           <div class="home-row" id="homeRow" hidden><button type="button" class="btn btn-primary" id="btnGoHome"></button><button type="button" class="btn btn-ghost" id="btnForgetHome" data-i18n="home.forget">저장 해제</button></div>
           <div class="recent-row" id="recentRow" hidden></div>
           <h1 class="h1" data-i18n="landing.h1">지금 어떤 상황이세요?</h1>
-          <p class="lead" data-i18n="landing.lead">법령이 아니라 상황으로 시작합니다. 입력은 서버로 가지 않고 이 브라우저 안에서만 계산됩니다.</p>
+          <p class="lead" data-i18n="landing.lead">지금 상황을 고르면 할 일과 받을 수 있는 지원을 보여 드립니다.</p>
           <div class="install" id="installRow" hidden><span data-i18n="install.msg">📲 홈 화면에 추가하면 통신이 끊겨도 내 동네 정보를 볼 수 있어요.</span><button type="button" class="btn btn-primary btn-sm" id="btnInstall" data-i18n="install.go">추가</button><button type="button" class="btn btn-ghost btn-sm" id="btnInstallX" data-i18n="install.later">나중에</button></div>
-          <div class="evac-now" id="evacNow" hidden><b data-i18n="evac.t">지금 위험하면</b><ul><li><span data-i18n="evac.119">몸이 위험하면 바로 119에 전화하세요.</span> <a class="btn btn-ghost btn-sm" href="tel:119">📞 119</a></li><li data-i18n="evac.high">물이 차오르면 지하·반지하·지하차도·하천가에서 나와 높은 곳으로 가세요.</li></ul><button type="button" class="btn btn-primary btn-lg" id="evacGps" data-i18n="evac.gps">📍 내 위치로 가까운 대피소 찾기</button><small class="fine" data-i18n="evac.or">대피소는 동네를 알아야 찾을 수 있어요. 위 검색 칸에 동 이름을 넣어도 됩니다.</small></div>
+          <div class="evac-now" id="evacNow" hidden><b data-i18n="evac.t">지금 위험하면</b><ul><li><span data-i18n="evac.119">생명이 위험하면 바로 119에 전화하세요.</span> <a class="btn btn-ghost btn-sm" href="tel:119">📞 119</a></li><li data-i18n="evac.high">물이 차오르면 지하·반지하·지하차도·하천가에서 나와 높은 곳으로 가세요.</li></ul><button type="button" class="btn btn-primary btn-lg" id="evacGps" data-i18n="evac.gps">📍 내 위치로 가까운 대피소 찾기</button><small class="fine" data-i18n="evac.or">대피소는 동네를 알아야 찾을 수 있습니다. 위 검색 칸에 동 이름을 넣어도 됩니다.</small></div>
           <div class="cards" id="sitCards">
             <button class="card" data-sit="house_flood"><span class="card-ic">🏠</span><b data-i18n="sit.house">집이 잠겼어요</b><small data-i18n="sit.house.s">침수·파손 지원금, 10일 신고</small></button>
             <button class="card" data-sit="shop_flood"><span class="card-ic">🏪</span><b data-i18n="sit.shop">가게가 잠겼어요</b><small data-i18n="sit.shop.s">소상공인 지원·융자</small></button>
@@ -142,7 +142,7 @@
             <button class="card" data-sit="before_rain"><span class="card-ic">🌧️</span><b data-i18n="sit.before">비 오기 전이에요</b><small data-i18n="sit.before.s">동네 살피기·보험</small></button>
             <button class="card" data-sit="injury"><span class="card-ic">🩹</span><b data-i18n="sit.injury">가족이 다쳤어요</b><small data-i18n="sit.injury.s">의연금·심리지원</small></button>
             <button class="card" data-sit="no_news"><span class="card-ic">⏳</span><b data-i18n="sit.nonews">신고했는데 소식이 없어요</b><small data-i18n="sit.nonews.s">절차와 기한</small></button>
-            <button class="card" data-sit="past"><span class="card-ic">🗓️</span><b data-i18n="sit.past">예전 재난, 이제 알아봐요</b><small data-i18n="sit.past.s">기한이 지났어도 가능한 것</small></button>
+            <button class="card" data-sit="past"><span class="card-ic">🗓️</span><b data-i18n="sit.past">예전 재난이에요</b><small data-i18n="sit.past.s">기한이 지난 뒤에도 가능한 것</small></button>
             <button class="card" data-sit="heat_cold"><span class="card-ic">🌡️</span><b data-i18n="sit.heat">너무 덥거나 추워요</b><small data-i18n="sit.heat.s">쉼터·건강·지원</small></button>
             <button class="card card-proxy" data-sit="proxy"><span class="card-ic">👥</span><b data-i18n="sit.proxy">부모님·이웃 대신 확인해요</b><small data-i18n="sit.proxy.s">인쇄·공유하기 좋게</small></button>
           </div>
@@ -175,8 +175,8 @@
 
       <section class="view" data-view="find">
         <form id="wizard" class="wizard" autocomplete="off">
-          <h1 class="h1" data-i18n="wiz.h1">나는 뭘 받을 수 있나</h1>
-          <p class="lead" data-i18n="wiz.lead">다섯 가지만 고르면 됩니다. 결과는 해당 가능성이며 최종 판단은 관할 지자체입니다.</p>
+          <h1 class="h1" data-i18n="wiz.h1">받을 수 있는 지원 찾기</h1>
+          <p class="lead" data-i18n="wiz.lead">해당하는 것을 고르면 받을 가능성이 있는 지원을 보여 드립니다. 최종 판단은 시·군·구가 합니다.</p>
           <fieldset class="q"><legend data-i18n="wiz.q1">1. 위치</legend>
             <div class="q-loc" id="qLoc"></div>
             <label class="chk"><input type="checkbox" name="special_zone" id="qSpecial"> <span data-i18n="wiz.sz">특별재난지역으로 선포된 곳이에요</span> <small data-i18n="wiz.sz.s">(모르면 비워두세요)</small></label>
@@ -215,7 +215,7 @@
           <fieldset class="q"><legend data-i18n="wiz.q5">5. 재난이 끝난 날</legend>
             <input type="date" name="event_end" id="qEnd">
             <small class="muted" data-i18n="wiz.q5.s">피해신고 기한(재난 종료일부터 10일)을 계산합니다. 모르면 비워두세요.</small>
-            <div class="past-hint" id="pastHint" hidden data-i18n="wiz.past.hint">예전 재난이면 끝난 날짜를 대략이라도 넣어 주세요 — 기한이 지났어도 받을 수 있는 것을 따로 보여드립니다.</div>
+            <div class="past-hint" id="pastHint" hidden data-i18n="wiz.past.hint">예전 재난이면 끝난 날짜를 대략이라도 넣어 주세요. 기한이 지난 뒤에도 받을 수 있는 지원을 따로 보여 드립니다.</div>
           </fieldset>
           <label class="chk proxy"><input type="checkbox" id="qProxy"> <span data-i18n="wiz.proxy">다른 분을 대신해서 확인하고 있어요</span> <small data-i18n="wiz.proxy.s">(결과를 인쇄·공유하기 좋게 보여드립니다)</small></label>
           <div class="actions">
@@ -227,14 +227,14 @@
       </section>
 
       <section class="view" data-view="where">
-        <h1 class="h1" data-i18n="where.h1">우리 동네, 미리 알고 대비하기</h1>
-        <p class="lead" data-i18n="where.lead">동네를 고르면 과거 침수 이력·지형·대피소 거리 같은 사실을 보여주고, 지금 할 수 있는 대비와 이어드립니다. 모든 숫자는 공공 데이터입니다.</p>
+        <h1 class="h1" data-i18n="where.h1">우리 동네 재난 이력과 대비</h1>
+        <p class="lead" data-i18n="where.lead">동네를 고르면 과거 침수 이력과 지형, 대피소까지 거리를 공공 데이터로 보여 주고 지금 준비할 것을 함께 안내합니다.</p>
         <div class="compare" id="compareBox" hidden></div>
         <div class="near" id="whereGrid" hidden></div>
-        <div class="near sim-launch" id="simLaunch" hidden><h3 data-i18n="sim.launch.t">가까운 대피소까지 가는 길에 무엇이 있나</h3><p class="fine" data-i18n="sim.launch.s">출발지에서 목적지까지, 격자 위에서 어떤 알려진 위험을 지나는지 계산합니다. 계산은 이 기기 안에서만 합니다.</p><button type="button" class="btn btn-primary" id="btnSim" data-i18n="sim.launch.btn">확인하기</button></div>
+        <div class="near sim-launch" id="simLaunch" hidden><h3 data-i18n="sim.launch.t">가까운 대피소까지 가는 길의 재난 이력</h3><p class="fine" data-i18n="sim.launch.s">가까운 대피소 3곳까지 걸어서 몇 분 걸리는지, 그 길에 침수 이력이나 지하차도가 있는지 알려 드립니다.</p><button type="button" class="btn btn-primary" id="btnSim" data-i18n="sim.launch.btn">확인하기</button></div>
         <div class="near sim" id="simBox" hidden></div>
-        <div class="pending" id="wherePending"><p data-i18n="where.empty">아직 이 지역의 상세 자료가 없습니다. 자료가 준비되는 대로 이 화면에서 열립니다.</p></div>
-        <details class="formula"><summary data-i18n="where.formula">위험도는 이렇게 계산합니다</summary>
+        <div class="pending" id="wherePending"><p data-i18n="where.empty">아직 이 지역의 상세 자료가 없습니다.</p></div>
+        <details class="formula"><summary data-i18n="where.formula">위험도 계산식</summary>
           <div class="math-block">
             <p class="math-cap" data-i18n="where.f1">① 연평균 기대피해 (EAD) — 재현기간별 피해를 초과확률로 적분</p>
             <math display="block"><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>L</mi><mo stretchy="false">]</mo><msub><mrow></mrow><mi>i</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mspace width="0.2em"/><mi>d</mi><mi>p</mi><mo>≈</mo><munderover><mo>∑</mo><mrow><mi>r</mi><mo>∈</mo><mi>R</mi></mrow><mrow></mrow></munderover><mfrac><mn>1</mn><mi>r</mi></mfrac><mo>·</mo><msub><mi>L</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>d</mi><mi>r</mi></msub><mo stretchy="false">)</mo></mrow></math>
@@ -244,40 +244,40 @@
             <math display="block"><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>L</mi><msub><mo stretchy="false">]</mo><mi>i</mi></msub></mrow><mrow><msubsup><mi>L</mi><mi>i</mi><mi>max</mi></msubsup></mrow></mfrac></mrow></math>
             <p class="math-cap" data-i18n="where.f4">④ 대책 a의 효율 — FEMA 편익비용비(BCR)와 동일</p>
             <math display="block"><mrow><msub><mi>BCR</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mfrac><mrow><mi>E</mi><mo stretchy="false">[</mo><mi>L</mi><msub><mo stretchy="false">]</mo><mi>i</mi></msub><mo>−</mo><mi>E</mi><mo stretchy="false">[</mo><mi>L</mi><msubsup><mo stretchy="false">]</mo><mi>i</mi><mi>a</mi></msubsup></mrow><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><mi>t</mi></msup></mfrac></mrow><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>ρ</mi><mo>=</mo><mn>3.1</mn><mo>%</mo></mrow></math>
-            <p class="fine" data-i18n="where.fnote">H3 격자(약 0.1 km²) 단위. d = 침수심, r = 재현기간(년), φ = 피해율, v = 취약가중(고령 1인세대 비율), ρ = 할인율(FEMA 2024). 새 모델이 아니라 FEMA BCA · EAD · 다차원법을 격자와 안전확률 표현으로 옮긴 것입니다.</p>
+            <p class="fine" data-i18n="where.fnote">H3 격자(약 0.1 km²) 단위. d = 침수심, r = 재현기간(년), φ = 피해율, v = 취약가중(고령 1인세대 비율), ρ = 할인율(FEMA 2024). FEMA BCA·EAD·다차원법을 격자 단위와 안전확률로 바꾸어 썼습니다.</p>
           </div>
         </details>
       </section>
 
       <section class="view" data-view="about">
         <h1 class="h1" data-i18n="about.h1">방법과 한계</h1>
-        <h3 data-i18n="about.scope">무엇을 다루나</h3>
+        <h3 data-i18n="about.scope">다루는 범위</h3>
         <p data-i18n-html="about.def"></p>
-        <h3 data-i18n="about.why">왜 만들었나</h3>
+        <h3 data-i18n="about.why">만든 이유</h3>
         <p data-i18n-html="about.p1"></p>
         <p data-i18n-html="about.p2"></p>
         <p data-i18n-html="about.p3"></p>
         <p data-i18n-html="about.p4"></p>
-        <h3 data-i18n="about.not">무엇을 하지 않나</h3>
+        <h3 data-i18n="about.not">하지 않는 것</h3>
         <ul>
-          <li data-i18n="about.n1"></li>
-          <li data-i18n="about.n2"></li>
-          <li data-i18n="about.n3"></li>
-          <li data-i18n="about.n4"></li>
+          <li data-i18n="about.n1">심사하지 않습니다. 결과는 받을 가능성이 있는 지원이며 최종 판단은 시·군·구가 합니다.</li>
+          <li data-i18n="about.n2">개인정보를 수집하지 않습니다. 입력은 브라우저 안에서만 계산하고 공유 주소에만 담습니다. 주민 제보는 이름·전화번호 없이 글만 받아 서버(Cloudflare)에 7일 동안 보관합니다. 개선을 위해 방문 수(세션당 1회), 화면별 사용 횟수, 지원 찾기에서 몇 번 문항까지 답했는지, 본인인지 대신 확인인지, 제출 지역(시·도 17개 단위)을 익명으로 셉니다. 입력한 내용이나 시·군·구 이하의 지역은 세지 않습니다. 방문 수는 아래에 공개하고, 집계는 연구에 통계로만 쓸 수 있습니다. 위치는 읍·면·동 코드까지만 다루며, 주민 제보에 붙는 좌표는 약 100 m 단위로 반올림합니다.</li>
+          <li data-i18n="about.n3">지원 금액마다 근거 조문, 기준일, 출처를 적고, 원문으로 확인하지 못한 항목은 '보도 기준'이나 '추정'으로 표시합니다. 확인되지 않은 좌표는 넣지 않으며 군 시설은 표시하지 않습니다.</li>
+          <li data-i18n="about.n4">길 안내를 하지 않습니다. 대피소까지 걸어서 몇 분 걸리는지와 가는 길의 재난 이력만 글로 알려 드립니다.</li>
         </ul>
         <h3 data-i18n="kakao.t">카카오톡으로 물어보기</h3>
-        <p><span data-i18n="kakao.s"></span> <a data-kakao="chat" href="#" target="_blank" rel="noopener" hidden data-i18n="kakao.chat">채널 열기 →</a></p>
+        <p><span data-i18n="kakao.s">AidPage 카카오톡 채널을 추가하고 "관악구 특보", "재난문자", "대피소", "지원 찾기"처럼 물어보면 됩니다. 이 사이트와 같은 공개 데이터로 답하며, 대화 내용은 저장하지 않습니다.</span> <a data-kakao="chat" href="#" target="_blank" rel="noopener" hidden data-i18n="kakao.chat">채널 열기 →</a></p>
         <h3 data-i18n="about.data">데이터와 갱신</h3>
         <ul>
           <li><span data-i18n="about.d1"></span> <span id="aboutAdmin" class="mono"></span></li>
           <li data-i18n="about.d2"></li>
           <li data-i18n="about.d4"></li>
-          <li data-i18n="about.d5"></li>
+          <li data-i18n="about.d5">동네 살피기 탭의 위험 격자(전국 258 시·군·구, H3 약 0.1 km²): 행안부 침수흔적도(전국)·서울시 침수흔적도 2010~2025, 행안부 산사태 발생이력, Copernicus GLO-30 지표모델, 행안부 주민등록(행정동), 민방위 대피소 직선거리 도보 추정. 색은 시·군·구 안에서 5등분한 상대 등급이라 절대 위험도로 볼 수 없고, 이력이 없어도 안전하다고 볼 수는 없습니다.</li>
           <li><span data-i18n="about.d3"></span> <a href="#" id="linkRules" data-i18n="about.rules">규칙 전체 보기</a></li>
           <li data-i18n="about.cd"></li>
         </ul>
         <h3 data-i18n="about.borrow">참고한 것</h3>
-        <p data-i18n="about.b1"></p>
+        <p data-i18n="about.b1">질문으로 시작하는 구성은 미국 DisasterAssistance.gov, 숫자와 근거를 함께 보여 주는 방식은 First Street, 위험도 산식은 FEMA BCA와 다차원법(MD-FDA)을 참고했습니다. 지도 타일: OpenFreeMap · © OpenStreetMap. 안내마다 이유를 적는 방식은 경보 연구의 가설을 따랐으며 효과는 아직 검증하지 않았습니다.</p>
         <p data-i18n-html="about.b2"></p>
         <p class="fine"><span data-i18n="about.f1"></span> · <a href="https://github.com/5-Jihwan/aidpage" target="_blank" rel="noopener">GitHub</a> · <a href="https://5-jihwan.github.io" target="_blank" rel="noopener">5-Jihwan</a> · <span class="mono" id="buildDate"></span></p>
         <p class="fine mono" id="siteStats" hidden></p>
@@ -313,7 +313,7 @@
     <div class="wxsel shsel" id="shsel" hidden aria-label="표시할 시설"></div>
     </div>
     <div class="map-legend" id="mapLegend" hidden></div>
-    <div class="map-hint" id="mapHint" data-i18n="hint.start">지구본에서 대한민국을 누르거나, 동 이름을 검색하세요</div>
+    <div class="map-hint" id="mapHint" data-i18n="hint.start">지도에서 대한민국을 누르거나 동 이름을 검색하세요</div>
   </div>
 </main>
 

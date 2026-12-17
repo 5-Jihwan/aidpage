@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AidPage 상태 — 자료가 언제 것인가</title>
+<title>AidPage 상태 — 자료 시각과 수집 상태</title>
 <meta name="description" content="AidPage가 보여주는 자료의 시점과 수집 상태. 숨기지 않고 그대로 보여 줍니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
@@ -23,8 +23,8 @@ small,.mute{color:var(--mute)} .wrap{overflow-x:auto} code{font-family:Consolas,
 <body>
 <main>
   <p style="margin:18px 0 0"><a href="./">← AidPage</a> · <a href="data.html">공개 데이터 안내</a></p>
-  <h1>자료가 언제 것인가</h1>
-  <p class="lead">AidPage가 보여주는 자료의 시점과 수집 상태를 그대로 보여 줍니다. 실시간 자료가 오래되면 화면에서는 값을 감추고 그 사실을 말합니다.</p>
+  <h1>자료 시각과 수집 상태</h1>
+  <p class="lead">AidPage에 나오는 자료의 시각과 수집 상태입니다. 실시간 자료가 오래되면 본 화면에서는 값을 감추고 오래됐다고 알립니다.</p>
   <p class="lead"><small>Data freshness &amp; collection status — shown as is. <span id="now"></span></small></p>
 
   <h2>실시간 자료 <small>30분마다 수집 · Live feeds</small></h2>
@@ -36,8 +36,8 @@ small,.mute{color:var(--mute)} .wrap{overflow-x:auto} code{font-family:Consolas,
   <div class="box">
     <b>읽는 법</b><br>
     · <span class="pill ok">정상</span> 최근 수집이 성공했고 자료가 새것입니다. <span class="pill warn">오래됨</span> 수집은 됐으나 자료 시각이 기준보다 오래됐습니다. <span class="pill bad">실패</span> 최근 수집이 실패해 이전 자료가 남아 있거나 비어 있습니다.<br>
-    · 특보·재난문자·산사태는 등록된 IP에서만 받을 수 있어 운영자의 PC가 수집합니다. 그 PC가 꺼져 있으면 멈춥니다 — 재난 상황에서는 <a href="https://www.safekorea.go.kr" rel="noopener">국민안전24</a>와 재난문자를 먼저 보세요.<br>
-    · 이 페이지는 저장소의 공개 파일을 브라우저에서 직접 읽어 만든 것입니다. 서버가 따로 없습니다.
+    · 특보·재난문자·산사태는 등록된 IP에서만 받을 수 있어 운영자의 PC가 수집합니다. 그 PC가 꺼져 있으면 갱신되지 않으므로 재난 상황에서는 <a href="https://www.safekorea.go.kr" rel="noopener">국민안전24</a>와 재난문자를 먼저 보세요.<br>
+    · 이 페이지는 저장소의 공개 파일을 브라우저에서 직접 읽어 보여 줍니다.
   </div>
 </main>
 <script>

@@ -43,6 +43,7 @@ jobs:
       - name: Collector and worker tests
         run: |
           python scripts/test_warn_area.py
+          python scripts/test_sd_gate.py
           python scripts/test_egen_q.py
           node worker/test_wake.mjs
 

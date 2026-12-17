@@ -2,6 +2,7 @@
 
 플랫폼이 등록 IP에서만 호출을 허용하므로(GitHub Actions 불가), 이 스크립트가
 집 PC에서 SD 섹션(특보·예비특보·재난문자·산사태)을 갱신한다.
+작업 스케줄러가 30분마다, 그리고 네트워크에 새로 붙을 때마다 부른다. 등록 IP 밖(학교 등)이면 한 번만 물어보고 넘어간다.
 복지 목록(data/ref/welfare.json)도 여기가 단독 작성자다(하루 1회, maybe_welfare —
 daily.yml의 해외 러너가 data.go.kr 접속 타임아웃으로 자주 실패해 이관, 08-31).
 그 밖의 비-SD 섹션(날씨·지진·태풍·응급실 등)은 Actions(live.yml)가 계속 담당.
@@ -216,16 +217,22 @@ def main() -> int:
     changed = {}
     if SD_KEY.get("warn"):
         changed["warnings"] = safe(fetch_warnings_sd, sgg, prev.get("warnings"))
-    if SD_KEY.get("prewarn"):
+    # 등록 IP(집)인지는 플랫폼의 응답으로 안다 — IP를 따로 적어 두거나 외부에 묻지 않는다. 밖이면 나머지 요청은 하지 않는다
+    away = (changed.get("warnings") or {}).get("status") == "error:sd32"
+    if away:
+        changed = {}
+        flog("away: 등록 IP가 아님(sd32) — 집 네트워크에 붙으면 다시 수집")
+    if SD_KEY.get("prewarn") and not away:
         changed["prewarn"] = safe(fetch_prewarn_sd, prev.get("prewarn"))
-    if SD_KEY.get("ls_fcst") or SD_KEY.get("ls_pred"):
+    if (SD_KEY.get("ls_fcst") or SD_KEY.get("ls_pred")) and not away:
         changed["landslide"] = safe(fetch_landslide_sd, prev.get("landslide"))
-    if os.environ.get("SAFETYDATA_KEY"):
+    if os.environ.get("SAFETYDATA_KEY") and not away:
         changed["messages"] = safe(fetch_messages, prev.get("messages"))
 
     ok = {k: v.get("status") for k, v in changed.items()}
     log(f"sd sections: {ok}")
-    flog(f"sections: {ok}")
+    if ok:
+        flog(f"sections: {ok}")
     if changed and "--push" in sys.argv:
         # 수집(1~2분) 뒤, 쓰기 직전에 최신을 받아 그 위에 내 담당 섹션만 얹는다 — 그 사이 GitHub가 올린 지진·태풍 등 보존
         sync_before_read()
@@ -251,7 +258,7 @@ def main() -> int:
         else:
             log("all sections failed and prev is fresher — no write")
     else:
-        log("no SD keys — skipping alerts write")
+        log("no SD sections — skipping alerts write")
 
     maybe_welfare()  # 특보·재난문자(시간 민감)를 먼저 끝낸 뒤에야 복지 목록을 보강한다
 

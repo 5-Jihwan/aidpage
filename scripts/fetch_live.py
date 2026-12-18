@@ -59,11 +59,11 @@ def hub_warn_trial(sgg, sd):
         return
     def brief(items):
         return "; ".join(f"{i['type']}{i['level']} {len(i.get('area_codes') or [])}곳[{', '.join((i.get('areas') or [])[:5])}]" for i in items or []) or "-"
-    for name, url, fe in (("now", HUB_WRN_NOW, "f"), ("now-e", HUB_WRN_NOW, "e"), ("new", HUB_WRN_NOW_NEW, "f")):
+    for name, url, fe in (("now", HUB_WRN_NOW, "f"),):   # 해외 IP에서 자주 시간초과 — 한 번만
         try:
             h = fetch_warnings_hub(sgg, None, url, fe)
             lines = [l for l in (h.pop("_text", "") or "").splitlines() if l.strip()]
-            log(f"hub-warn[{name}] status={h.get('status')} lines={len(lines)} items: {brief(h.get('items'))}"[:1800])
+            log(f"hub-warn[{name}] status={h.get('status')} {h.get('_why') or ''} lines={len(lines)} items: {brief(h.get('items'))}"[:1800])
             for l in lines[:14] + (["..."] + lines[-3:] if len(lines) > 17 else lines[14:]):
                 log(f"hub-warn[{name}] | {l[:240]}")
         except Exception as e:  # noqa: BLE001 — 시험이 본 수집을 막지 않는다

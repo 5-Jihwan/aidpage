@@ -259,7 +259,7 @@ def parse_hub_warn(txt, sgg):
     열: REG_UP, REG_UP_KO, REG_ID, REG_KO, TM_FC, TM_EF, WRN, LVL, CMD, ED_TM — 한 줄이 특보구역 하나다.
     종류·수준이 같은 줄을 한 항목으로 묶고, 구역 이름은 통보문과 같은 이름이라 같은 해석기로 시군구 코드를 붙인다.
     예비특보는 prewarn이 맡고, 해제된 구역은 넣지 않는다."""
-    groups = {}
+    groups, bad = {}, []
     for ln in (txt or "").splitlines():
         ln = ln.strip().rstrip("=").strip()
         if not ln or ln.startswith("#"):
@@ -269,6 +269,9 @@ def parse_hub_warn(txt, sgg):
             continue
         up_ko, reg_ko, tm_fc, tm_ef, wrn, lvl, cmd = f[1], f[3], f[4], f[5], f[6], f[7], f[8]
         typ, level = _WRN_CODE.get(wrn, wrn), _LVL_CODE.get(lvl, lvl)
+        if typ not in _WRN_CODE.values() or level not in _LVL_CODE.values():
+            bad.append(ln[:80])
+            continue
         if typ not in WARN_TYPES or level not in ("주의보", "경보", "중대경보") or "해제" in cmd or cmd in ("3", "4", "7"):
             continue
         area = f"{up_ko}({reg_ko})" if up_ko and up_ko != reg_ko else reg_ko
@@ -276,6 +279,8 @@ def parse_hub_warn(txt, sgg):
         g["areas"].append(area)
         g["codes"].update(match_area_codes(area, sgg) or match_area_codes(reg_ko, sgg))
         g["tm"].append(re.sub(r"\D", "", tm_ef or tm_fc)[:12])
+    if bad:   # 열이 밀리거나 값이 바뀌면 특보가 빠진 채 '특보 없음'이 된다 — 그보다 실패로 내 이전 값을 지킨다
+        raise ValueError(f"알 수 없는 특보 행 {len(bad)}개: {bad[0]}")
     return [{"type": t, "level": lv, "areas": g["areas"], "area_codes": sorted(g["codes"]),
              "since": fmt_tm(min(g["tm"])), "raw": f"{t}{lv} : {', '.join(g['areas'])}"} for (t, lv), g in groups.items()]
 
@@ -288,12 +293,16 @@ def fetch_warnings_hub(sgg, prev, url=HUB_WRN_NOW, fe="f"):
         return dict(sec, status="no_key")
     try:
         txt = _hub_raw(url, {"fe": fe, "tm": "", "disp": 1, "help": 1})
+        sec["_text"] = txt   # 시험 기간에만: 원문 형식 확인용(파일에 쓰기 전에 지운다)
+        if not re.search(r"REG_ID", txt):   # help=1 머리줄에 열 이름이 없으면 형식이 바뀐 것
+            raise ValueError("열 이름 줄 없음")
         sec["items"] = parse_hub_warn(txt, sgg)
         sec["raw"] = "\n".join("o " + i["raw"] for i in sec["items"])[:4000]
         sec["issued"] = max((i["since"] for i in sec["items"] if i["since"]), default=None)
-        sec["_text"] = txt   # 시험 기간에만: 원문 형식 확인용(파일에 쓰기 전에 지운다)
     except HttpError as e:
         sec = dict(prev or {}, status=f"error:{e.code}")
+    except ValueError as e:
+        sec = dict(prev or {}, status="error:format", _text=sec.get("_text"), _why=str(e))
     return sec
 
 

@@ -11,6 +11,7 @@ for k in ("warn", "prewarn", "ls_fcst", "ls_pred"):
     S.SD_KEY[k] = "x"
 calls, saved = [], []
 S.maybe_welfare = lambda: None
+S.hub_trial = lambda *a: None   # 시험 로그용 허브 호출 — 검사에서는 네트워크를 쓰지 않는다
 S.push_notify = lambda out: None
 S.flog = lambda m: None
 S.save_json = lambda path, out, **k: saved.append(out)

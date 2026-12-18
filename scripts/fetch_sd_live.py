@@ -53,7 +53,8 @@ if os.path.exists(_kp):
             os.environ.setdefault(k.strip(), v.strip())
 
 from fetch_live import (ALERTS_PATH, SD_KEY, now_kst, log, save_json,  # noqa: E402
-                        fetch_warnings_sd, fetch_prewarn_sd, fetch_landslide_sd, fetch_messages)
+                        fetch_warnings_sd, fetch_prewarn_sd, fetch_landslide_sd, fetch_messages,
+                        fetch_warnings_hub, HUB_WRN_NOW, HUB_WRN_NOW_NEW)
 import fetch_welfare  # noqa: E402 — 경로(OUT)·키(KEYS)는 저쪽이 단일 출처
 
 
@@ -200,6 +201,23 @@ def sync_before_read():
         git("rebase", "--abort"); log(f"pre-pull failed (stale prev 가능): {r.stderr[:160]}")
 
 
+def hub_trial(sgg, sd_sec):
+    """12-18 시험: 기상청 API허브 특보현황(IP 제한 없음)을 받아 로그에만 남긴다. 집 밖에서도 특보를 받을 수 있는지,
+    받은 내용이 집에서 받는 특보(SD)와 같은지 본다. 파일에는 쓰지 않는다."""
+    brief = lambda items: "; ".join(f"{i['type']}{i['level']} {len(i.get('area_codes') or [])}곳[{', '.join((i.get('areas') or [])[:4])}]" for i in items or []) or "-"
+    for name, url in (("now", HUB_WRN_NOW), ("new", HUB_WRN_NOW_NEW)):
+        try:
+            h = fetch_warnings_hub(sgg, None, url)
+            lines = [ln for ln in (h.pop("_text", "") or "").splitlines() if ln.strip()]
+            flog(f"hub-warn[{name}] {h.get('status')} {h.get('_why') or ''} lines={len(lines)} items: {brief(h.get('items'))}")
+            for ln in lines[:12] + lines[-2:]:
+                flog(f"  | {ln[:200]}")
+        except Exception as e:  # noqa: BLE001 — 시험이 수집을 막지 않는다
+            flog(f"hub-warn[{name}] failed: {e!r}"[:300])
+    if sd_sec and sd_sec.get("status") == "ok":
+        flog(f"sd-warn items: {brief(sd_sec.get('items'))}")
+
+
 def main() -> int:
     try:
         prev = json.load(io.open(ALERTS_PATH, encoding="utf-8"))
@@ -219,6 +237,7 @@ def main() -> int:
         changed["warnings"] = safe(fetch_warnings_sd, sgg, prev.get("warnings"))
     # 등록 IP(집)인지는 플랫폼의 응답으로 안다 — IP를 따로 적어 두거나 외부에 묻지 않는다. 밖이면 나머지 요청은 하지 않는다
     away = (changed.get("warnings") or {}).get("status") == "error:sd32"
+    hub_trial(sgg, changed.get("warnings"))
     if away:
         changed = {}
         flog("away: 등록 IP가 아님(sd32) — 집 네트워크에 붙으면 다시 수집")

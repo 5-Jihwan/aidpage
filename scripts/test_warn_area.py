@@ -39,4 +39,11 @@ assert got_hub == {("강풍", "주의보"): {"울릉군"}, ("풍랑", "경보"):
                    ("한파", "주의보"): {"수원시장안구", "수원시권선구", "수원시팔달구", "수원시영통구", "용인시처인구", "용인시기흥구", "용인시수지구"}}, got_hub
 coded = "L1010000 경기도 L1010100 수원 202612180400 202612180500 C 2 1\nL1010000 경기도 L1010200 용인남부 202612180400 202612180500 C 2 3"
 assert [(i["type"], i["level"], len(i["area_codes"])) for i in L.parse_hub_warn(coded, SGG)] == [("한파", "주의보", 4)]
+# 형식이 바뀌면(열이 밀리거나 모르는 값) 빈 목록('특보 없음') 대신 오류를 낸다. 머리줄만 있는 응답은 '특보 없음'이 맞다
+try:
+    L.parse_hub_warn("X1, 경기도, L1, 수원, 202612180400, 202612180500, 2, 2, 1, ", SGG)
+    raise AssertionError("열이 밀린 행을 그냥 넘겼다")
+except ValueError:
+    pass
+assert L.parse_hub_warn("# REG_UP, REG_UP_KO, REG_ID, REG_KO, TM_FC, TM_EF, WRN, LVL, CMD, ED_TM\n#7777END", SGG) == []
 print("warn area ok")

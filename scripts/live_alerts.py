@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 
 import live_common as lc
 from live_common import *  # noqa: F401,F403
-from live_common import (_DEAD, _DEAD_WHY, _TMO, _base, _hub_text, _note_slow)  # noqa: F401
+from live_common import (_DEAD, _DEAD_WHY, _TMO, _base, _hub_raw, _hub_text, _note_slow)  # noqa: F401
 
 # --------------------------------------------------------------------------- 1. 초단기실황 / 단기예보
 def ncst_base(dt: datetime):
@@ -245,6 +245,56 @@ def parse_warn_text(text, sgg, since):
         items.append({"type": typ, "level": level, "areas": raw_areas,
                       "area_codes": sorted(codes), "since": since, "raw": m.group(0).strip()})
     return items
+
+
+HUB_WRN_NOW = "https://apihub.kma.go.kr/api/typ01/url/wrn_now_data.php"
+HUB_WRN_NOW_NEW = "https://apihub.kma.go.kr/api/typ01/url/wrn_now_data_new.php"
+_WRN_CODE = {"W": "강풍", "R": "호우", "C": "한파", "D": "건조", "O": "해일", "N": "지진해일", "V": "풍랑",
+             "T": "태풍", "S": "대설", "Y": "황사", "H": "폭염", "F": "안개"}
+_LVL_CODE = {"1": "예비", "2": "주의보", "3": "경보", "4": "중대경보"}
+
+
+def parse_hub_warn(txt, sgg):
+    """API허브 특보현황 원문 → 통보문 파서(parse_warn_text)와 같은 항목 형식.
+    열: REG_UP, REG_UP_KO, REG_ID, REG_KO, TM_FC, TM_EF, WRN, LVL, CMD, ED_TM — 한 줄이 특보구역 하나다.
+    종류·수준이 같은 줄을 한 항목으로 묶고, 구역 이름은 통보문과 같은 이름이라 같은 해석기로 시군구 코드를 붙인다.
+    예비특보는 prewarn이 맡고, 해제된 구역은 넣지 않는다."""
+    groups = {}
+    for ln in (txt or "").splitlines():
+        ln = ln.strip().rstrip("=").strip()
+        if not ln or ln.startswith("#"):
+            continue
+        f = [x.strip() for x in (ln.split(",") if "," in ln else ln.split())]
+        if len(f) < 9:
+            continue
+        up_ko, reg_ko, tm_fc, tm_ef, wrn, lvl, cmd = f[1], f[3], f[4], f[5], f[6], f[7], f[8]
+        typ, level = _WRN_CODE.get(wrn, wrn), _LVL_CODE.get(lvl, lvl)
+        if typ not in WARN_TYPES or level not in ("주의보", "경보", "중대경보") or "해제" in cmd or cmd in ("3", "4", "7"):
+            continue
+        area = f"{up_ko}({reg_ko})" if up_ko and up_ko != reg_ko else reg_ko
+        g = groups.setdefault((typ, level), {"areas": [], "codes": set(), "tm": []})
+        g["areas"].append(area)
+        g["codes"].update(match_area_codes(area, sgg) or match_area_codes(reg_ko, sgg))
+        g["tm"].append(re.sub(r"\D", "", tm_ef or tm_fc)[:12])
+    return [{"type": t, "level": lv, "areas": g["areas"], "area_codes": sorted(g["codes"]),
+             "since": fmt_tm(min(g["tm"])), "raw": f"{t}{lv} : {', '.join(g['areas'])}"} for (t, lv), g in groups.items()]
+
+
+def fetch_warnings_hub(sgg, prev, url=HUB_WRN_NOW, fe="f"):
+    """기상특보 — 기상청 API허브 특보현황. 재난안전데이터공유플랫폼과 달리 IP 제한이 없어 GitHub Actions에서도 받아진다."""
+    sec = {"updated": now_kst().isoformat(timespec="seconds"), "status": "ok", "items": [], "raw": None,
+           "issued": None, "source": "기상청 API허브 특보현황"}
+    if not KEY_HUB:
+        return dict(sec, status="no_key")
+    try:
+        txt = _hub_raw(url, {"fe": fe, "tm": "", "disp": 1, "help": 1})
+        sec["items"] = parse_hub_warn(txt, sgg)
+        sec["raw"] = "\n".join("o " + i["raw"] for i in sec["items"])[:4000]
+        sec["issued"] = max((i["since"] for i in sec["items"] if i["since"]), default=None)
+        sec["_text"] = txt   # 시험 기간에만: 원문 형식 확인용(파일에 쓰기 전에 지운다)
+    except HttpError as e:
+        sec = dict(prev or {}, status=f"error:{e.code}")
+    return sec
 
 
 def fmt_tm(s):

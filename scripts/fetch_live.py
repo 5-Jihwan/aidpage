@@ -53,6 +53,24 @@ def keep_fresh_sections(alerts: dict, prev: dict) -> list[str]:
     return kept
 
 
+def hub_warn_trial(sgg, sd):
+    """12-18 시험: API허브 특보현황을 받아 운영자 PC가 받은 특보(SD)와 나란히 로그에만 남긴다. 파일에는 쓰지 않는다."""
+    if not KEY_HUB:
+        return
+    def brief(items):
+        return "; ".join(f"{i['type']}{i['level']} {len(i.get('area_codes') or [])}곳[{', '.join((i.get('areas') or [])[:5])}]" for i in items or []) or "-"
+    for name, url, fe in (("now", HUB_WRN_NOW, "f"), ("now-e", HUB_WRN_NOW, "e"), ("new", HUB_WRN_NOW_NEW, "f")):
+        try:
+            h = fetch_warnings_hub(sgg, None, url, fe)
+            lines = [l for l in (h.pop("_text", "") or "").splitlines() if l.strip()]
+            log(f"hub-warn[{name}] status={h.get('status')} lines={len(lines)} items: {brief(h.get('items'))}"[:1800])
+            for l in lines[:14] + (["..."] + lines[-3:] if len(lines) > 17 else lines[14:]):
+                log(f"hub-warn[{name}] | {l[:240]}")
+        except Exception as e:  # noqa: BLE001 — 시험이 본 수집을 막지 않는다
+            log(f"hub-warn[{name}] failed: {e!r}"[:300])
+    log(f"sd-warn updated={sd.get('updated')} items: {brief(sd.get('items'))}"[:1800])
+
+
 # --------------------------------------------------------------------------- main
 def main():
     log(f"keys present: datago={bool(KEY_KMA)} hub={bool(KEY_HUB)} safety={bool(KEY_SAFETY)} hrfco={bool(KEY_HRFCO)} taas={bool(os.environ.get('TAAS_API'))} "
@@ -96,6 +114,7 @@ def main():
     # Actions는 safetydata IP 제한(sd32)으로 늘 실패하므로, 이 보호가 없으면 홈 PC가 올린 정상 특보를
     # 'error' 상태로 바꿔 화면이 '특보 정보 없음'으로 떨어진다(09-08 확인).
     keep_fresh_sections(alerts, prev_a)
+    hub_warn_trial(sgg, alerts["warnings"])
     air = safe(fetch_air, sgg, prev_air)
     er = safe(fetch_er, sgg, prev_er)
     weather["calls"] = lc._calls

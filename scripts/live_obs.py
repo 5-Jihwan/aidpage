@@ -108,7 +108,8 @@ def fetch_typhoon(prev):
         sec["status"] = "no_key"
         return sec
     try:
-        rows = _hub_text(HUB_TYP, {"help": 0})
+        # 10-28부터 tm(기준 시각, KST) 없이 부르면 500 — 지금부터 12시간 안의 태풍을 받는다
+        rows = _hub_text(HUB_TYP, {"tm": now_kst().strftime("%Y%m%d%H%M"), "mode": 1, "disp": 0, "help": 0})
         by = {}
         for r in rows:
             if len(r) < 16:

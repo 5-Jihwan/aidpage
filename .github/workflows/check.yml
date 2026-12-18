@@ -46,6 +46,7 @@ jobs:
           python scripts/test_sd_gate.py
           python scripts/test_egen_q.py
           node worker/test_wake.mjs
+          node worker/test_kakao.mjs
 
       - name: Data checks
         run: |

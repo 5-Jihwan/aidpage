@@ -81,8 +81,9 @@ async function messages(region, ctx) {
   const A = await ctx.alerts();
   if (!A) return out('재난문자를 지금 불러오지 못했어요. 잠시 후 다시 물어봐 주세요.', QR, siteCard(region));
   const ms = msgsFor(A, region);
-  const head = `${label(region)} 재난문자 (최근 24시간, ${ms.length}건)\n`;
-  const body = ms.length ? ms.slice(0, 5).map(fmtMsg).join('\n') : '이 지역·전국 대상 문자가 없어요.';
+  const head = `${label(region)} 재난문자 (최근 24시간${ms.length ? `, ${ms.length}건` : ''})\n`;
+  // 재난문자는 운영자 PC에서만 받아진다 — 수집이 멈췄는데 '없어요'라고 하면 안 된다
+  const body = ms.length ? ms.slice(0, 5).map(fmtMsg).join('\n') : fresh(A.messages && A.messages.updated, 3) ? '이 지역·전국 대상 문자가 없어요.' : '재난문자를 3시간 넘게 받아 오지 못해 새 문자가 있는지 알 수 없어요. 휴대폰으로 받은 재난문자나 안전디딤돌 앱을 확인해 주세요.';
   return out((head + body + '\n\n[행안부 · 재난안전데이터공유플랫폼]').slice(0, 990), QR, siteCard(region));
 }
 function shelter(region) {

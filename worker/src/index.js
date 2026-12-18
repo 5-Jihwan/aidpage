@@ -9,7 +9,7 @@
 import { kakaoSkill } from './kakao.js';
 export { Store } from './store.js';
 import { wakeLive } from './wake.js';
-const VERSION = '0.3.6';
+const VERSION = '0.3.7';
 const store = env => env.STORE.get(env.STORE.idFromName('global'));   // 10-15: 집계·제보 = Durable Object(store.js)
 const TTL = { er: 180 };
 const ER_DAILY_MAX = 150;  // E-Gen 일 1,000건 중 Actions 수집(~750건)을 빼고 워커 몫

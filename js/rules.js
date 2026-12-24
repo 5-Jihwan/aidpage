@@ -2,23 +2,27 @@
  * rules.js — 재난 나침반 규칙 평가기 (Rules as Code)
  * 브라우저 ES 모듈, 의존성 없음. Node(테스트)에서도 동작.
  *
- * loadRules(base)  : rules/*.json 로드 → { cash, relief_fund, indirect, insurance, heat_cold, procedures, changelog, all }
+ * loadRules(base)  : rules/*.json 로드 → { cash, relief_fund, indirect, insurance, heat_cold, guide, procedures, changelog, all }
  * evaluate(rules, input) : 입력 상황에 맞는 항목·합계·마감·할 일·타임라인 산출
  * formatKRW(n)     : 3500000 → "350만원"
  *
  * 매칭 규칙: 규칙의 conditions에 존재하는 키마다 입력값과 교집합이 있어야 함(AND of any-of).
  * hazard: 규칙 목록의 'any' = 재난 종류 무관, 입력의 'any' = 미지정(모든 규칙과 매칭).
  * 키가 없으면 제약 없음. special_zone: true → 특별재난지역만, false → 일반 재난지역만, null/없음 → 무관.
+ * stay(지금 지내는 곳): 규칙에 있으면 입력값이 그 목록 안에 있어야 한다. 입력이 비면 그 규칙은 안 뜬다.
+ * hazard 'fire'(산불·화재 같은 사회재난): 규칙이 'fire'를 직접 적은 경우에만 매칭 — 자연재난 금액이 사회재난에 나가지 않게.
  */
 
-export const RULE_FILES = ['cash', 'relief_fund', 'indirect', 'insurance', 'heat_cold'];
+export const RULE_FILES = ['cash', 'relief_fund', 'indirect', 'insurance', 'heat_cold', 'guide'];
+const OPTIONAL_FILES = ['guide'];   // 안내 묶음(금액 없음): 옛 캐시만 있는 오프라인에서 이 파일이 없어도 금액 규칙은 떠야 한다
 export const AUX_FILES = ['procedures', 'changelog'];
 
 export const LABELS = {
   housing: { own: '자가 주택', rent: '임차(세입자)', shop: '상가·사업장', farm: '농가·농지' },
-  damage: { flood: '침수', half: '반파', full: '전파·유실', goods: '가재도구·경미 피해', injury: '부상', death: '사망·실종', heat: '폭염 피해', cold: '한파 피해' },
+  damage: { flood: '침수', minor: '소파(지진)', half: '반파', full: '전파·유실', goods: '가재도구·경미 피해', injury: '부상', death: '사망·실종', heat: '폭염 피해', cold: '한파 피해' },
   household: { basic: '기초생활수급', near_poor: '차상위', single_parent: '한부모', senior: '노인', disabled: '장애인' },
-  hazard: { rain: '호우', typhoon: '태풍', heat: '폭염', cold: '한파', quake: '지진', landslide: '산사태', any: '기타·전체' },
+  hazard: { rain: '호우', typhoon: '태풍', heat: '폭염', cold: '한파', quake: '지진', landslide: '산사태', snow: '대설', wind: '강풍', fire: '산불·화재(사회재난)', any: '기타·전체' },
+  stay: { home: '피해 입은 집', shelter: '대피소·임시주거시설', temp: '임시 거처(조립주택·임대주택·숙박시설)', host: '친척·지인 집', moved: '다른 시·군·구로 이사' },
   channel: { auto_after_report: '피해신고 후 자동', apply: '별도 신청', info: '안내' },
   confidence: { verified: '검증', reported: '보도·안내 기준', estimate: '추정' },
 };
@@ -33,7 +37,7 @@ export async function loadRules(base = 'rules/', loader = null) {
   const out = { all: [] };
   // 7파일 직렬 왕복이 부팅을 막던 문제 — 병렬로 받고 배열 순서로 합쳐 all의 순서는 그대로 유지
   const [ruleDocs, auxDocs] = await Promise.all([
-    Promise.all(RULE_FILES.map(read)), Promise.all(AUX_FILES.map(read)),
+    Promise.all(RULE_FILES.map((n) => OPTIONAL_FILES.includes(n) ? read(n).catch(() => ({ rules: [] })) : read(n))), Promise.all(AUX_FILES.map(read)),
   ]);
   RULE_FILES.forEach((name, i) => { out[name] = ruleDocs[i]; for (const r of ruleDocs[i].rules || []) out.all.push(r); });
   AUX_FILES.forEach((name, i) => { out[name] = auxDocs[i]; });
@@ -70,6 +74,7 @@ function normalizeInput(input = {}) {
     household: asArray(input.household),
     special_zone: input.special_zone === true,
     hazard: input.hazard || 'any',
+    stay: input.stay || null,
     event_end: input.event_end || null,
     today: input.today || todayISO(),
   };
@@ -81,6 +86,9 @@ export function matchRule(rule, rawInput) {
   const c = rule.conditions || {};
   const why = [];
 
+  if (input.hazard === 'fire' && !(c.hazard || []).includes('fire')) return { ok: false, why: ['hazard'] };
+  // 재난 직후에만 쓸모 있는 안내(안전 점검 등)는 끝난 날에서 within_days가 지나면 내지 않는다
+  if (rule.within_days != null && input.event_end && diffDays(input.event_end, input.today) > rule.within_days) return { ok: false, why: ['within_days'] };
   if ('housing' in c) {
     if (!input.housing || !c.housing.includes(input.housing)) return { ok: false, why: ['housing'] };
     why.push(`housing=${input.housing}`);
@@ -99,6 +107,10 @@ export function matchRule(rule, rawInput) {
     const ok = c.hazard.includes('any') || input.hazard === 'any' || c.hazard.includes(input.hazard);
     if (!ok) return { ok: false, why: ['hazard'] };
     why.push(`hazard=${input.hazard}`);
+  }
+  if ('stay' in c) {
+    if (!input.stay || !c.stay.includes(input.stay)) return { ok: false, why: ['stay'] };
+    why.push(`stay=${input.stay}`);
   }
   if ('special_zone' in c && c.special_zone !== null && c.special_zone !== undefined) {
     if (c.special_zone !== input.special_zone) return { ok: false, why: ['special_zone'] };
@@ -186,6 +198,7 @@ const MSG = {
     t_shelter: (name) => `가까운 ${name} 확인 (국민안전24·안전디딤돌 앱)`, t_benefit: (list) => `주민센터 신청: ${list}`,
     t_illness: '온열질환이나 한랭질환이 의심되면 바로 119에 전화하세요. 혼자 사는 어르신과 장애인은 안부 확인 서비스를 받을 수 있습니다', t_pick: '피해 유형을 고르면 받을 수 있는 지원과 신고 기한을 보여 드립니다',
     t_ins: (label, amt) => `다음 재난 대비: ${label} (${amt})`,
+    t_fire: '산불·화재 같은 사회재난은 지원 기준이 다릅니다. 시·군·구 재난 부서에 피해신고 방법과 기한을 물어보세요',
     fillers: ['시·군·구 재난부서나 국민안전24에서 최신 공고를 확인하세요', '복구 영수증과 견적서는 세금 감면과 보험 청구에 필요하니 보관하세요'],
     shelter_strip: ' 이용',
   },
@@ -200,6 +213,7 @@ const MSG = {
     t_shelter: (name) => `Find the nearest ${name} (SafeKorea / Safety Didimdol app)`, t_benefit: (list) => `Apply at the community center: ${list}`,
     t_illness: 'Suspected heat/cold illness: call 119 immediately. Elderly living alone and disabled people: welfare-check service.', t_pick: 'Choose a damage type to see support and deadlines',
     t_ins: (label, amt) => `Before the next disaster: ${label} (${amt})`,
+    t_fire: 'Wildfire and fire are social disasters with different support rules. Ask the city/county/district disaster division how and by when to report the damage',
     fillers: ['Check the latest notices at your city/county/district disaster division or SafeKorea', 'Keep recovery receipts and estimates (needed for tax relief and insurance claims)'],
     shelter_strip: 'Use a ',
   },
@@ -220,6 +234,7 @@ export function evaluate(rules, rawInput, lang = 'ko') {
   const insurance = byGroup('insurance');
   const heat_cold = byGroup('heat_cold');
   const indirect = byGroup('indirect');
+  const guide = byGroup('guide');   // 금액이 아닌 안내(지내는 곳·재난 종류별). 합계·할 일 목록에는 넣지 않는다
   const serviceItems = [...indirect, ...heat_cold];
   const auto = serviceItems.filter((r) => r.channel === 'auto_after_report');
   const apply = serviceItems.filter((r) => r.channel === 'apply');
@@ -266,7 +281,7 @@ export function evaluate(rules, rawInput, lang = 'ko') {
 
   return {
     input,
-    cash, relief_fund, auto, apply, info, insurance, heat_cold,
+    cash, relief_fund, auto, apply, info, insurance, heat_cold, guide,
     matched_ids: matched.map((r) => r.id),
     total_cash_krw,
     total_cash_text: formatKRW(total_cash_krw) + (total_cash_has_unpriced ? M.unpriced : ''),
@@ -281,6 +296,7 @@ export function evaluate(rules, rawInput, lang = 'ko') {
 /** 지금 할 일 3가지 — 상황별 우선순위. */
 export function buildTodo({ input, cash, relief_fund, auto, apply, insurance, heat_cold, deadlines, total_cash_krw, M = MSG.ko }) {
   const items = [];
+  if (input.hazard === 'fire') return [M.t_fire, ...M.fillers].map((text, i) => ({ priority: i ? 3 : 1, text, ref: null })).slice(0, 3);   // 사회재난: 자연재난 신고 안내를 내보내지 않는다
   const hasDamage = input.damage.length > 0 && !(input.damage.length === 1 && ['heat', 'cold'].includes(input.damage[0]));
   const report = deadlines.find((d) => d.label === M.report_deadline);
 

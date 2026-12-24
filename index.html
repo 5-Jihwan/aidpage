@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="css/style.css?v=20261217a">
-<link rel="stylesheet" href="css/style_more.css?v=20261217a">
-<link rel="stylesheet" href="css/style_fx.css?v=20261217a">
+<link rel="stylesheet" href="css/style.css?v=20261224a">
+<link rel="stylesheet" href="css/style_more.css?v=20261224a">
+<link rel="stylesheet" href="css/style_fx.css?v=20261224a">
 </head>
 <body>
 
@@ -144,6 +144,7 @@
             <button class="card" data-sit="no_news"><span class="card-ic">⏳</span><b data-i18n="sit.nonews">신고했는데 소식이 없어요</b><small data-i18n="sit.nonews.s">절차와 기한</small></button>
             <button class="card" data-sit="past"><span class="card-ic">🗓️</span><b data-i18n="sit.past">예전 재난이에요</b><small data-i18n="sit.past.s">기한이 지난 뒤에도 가능한 것</small></button>
             <button class="card" data-sit="heat_cold"><span class="card-ic">🌡️</span><b data-i18n="sit.heat">너무 덥거나 추워요</b><small data-i18n="sit.heat.s">쉼터·건강·지원</small></button>
+            <button class="card card-wide" data-sit="displaced"><span class="card-ic">🏚️</span><b data-i18n="sit.disp">집에 돌아갈 수 없어요</b><small data-i18n="sit.disp.s">대피소·임시 주택·이사한 뒤의 지원</small></button>
             <button class="card card-proxy" data-sit="proxy"><span class="card-ic">👥</span><b data-i18n="sit.proxy">부모님·이웃 대신 확인해요</b><small data-i18n="sit.proxy.s">인쇄·공유하기 좋게</small></button>
           </div>
           <div class="tip-card" id="tipCard" hidden></div>
@@ -180,6 +181,16 @@
           <fieldset class="q"><legend data-i18n="wiz.q1">1. 위치</legend>
             <div class="q-loc" id="qLoc"></div>
             <label class="chk"><input type="checkbox" name="special_zone" id="qSpecial"> <span data-i18n="wiz.sz">특별재난지역으로 선포된 곳이에요</span> <small data-i18n="wiz.sz.s">(모르면 비워두세요)</small></label>
+            <div class="q-sub" id="qStay"><div class="q-sub-t"><span data-i18n="wiz.stay">지금 지내는 곳</span> <small data-i18n="wiz.stay.s">(선택 · 위 위치는 피해가 난 곳으로 두세요)</small></div>
+              <div class="opts">
+                <label><input type="radio" name="stay" value="home"><span data-i18n="st.home">살던 집</span></label>
+                <label><input type="radio" name="stay" value="shelter"><span data-i18n="st.shelter">대피소(학교·마을회관 등)</span></label>
+                <label><input type="radio" name="stay" value="temp"><span data-i18n="st.temp">임시 주택(조립주택·임대주택·숙박시설)</span></label>
+                <label><input type="radio" name="stay" value="host"><span data-i18n="st.host">친척·지인 집</span></label>
+                <label><input type="radio" name="stay" value="moved"><span data-i18n="st.moved">다른 곳으로 이사했어요</span></label>
+              </div>
+              <div class="past-hint" id="stayHint" hidden data-i18n="wiz.stay.hint">지금 지내는 곳을 골라 주세요. 지내는 곳에 맞는 구호와 챙길 일을 함께 보여 드립니다.</div>
+            </div>
           </fieldset>
           <fieldset class="q"><legend data-i18n="wiz.q2">2. 나는</legend>
             <div class="opts">
@@ -190,8 +201,18 @@
             </div>
           </fieldset>
           <fieldset class="q"><legend><span data-i18n="wiz.q3">3. 피해는</span> <small data-i18n="wiz.multi">(해당하는 것 모두)</small></legend>
+            <div class="q-sub q-sub-top"><div class="q-sub-t"><span data-i18n="wiz.hz">어떤 재난이었나요</span> <small data-i18n="wiz.hz.s">(고르지 않으면 호우·태풍으로 계산합니다)</small></div>
+              <div class="opts">
+                <label><input type="radio" name="hazard" value="rain"><span data-i18n="hz.rain">호우·태풍·산사태</span></label>
+                <label><input type="radio" name="hazard" value="quake"><span data-i18n="hz.quake">지진</span></label>
+                <label><input type="radio" name="hazard" value="snow"><span data-i18n="hz.snow">대설</span></label>
+                <label><input type="radio" name="hazard" value="wind"><span data-i18n="hz.wind">강풍·풍랑</span></label>
+                <label><input type="radio" name="hazard" value="fire"><span data-i18n="hz.fire">산불·화재</span></label>
+              </div>
+            </div>
             <div class="opts">
               <label><input type="checkbox" name="damage" value="flood"><span data-i18n="d.flood">방바닥 위로 물이 찼어요</span></label>
+              <label hidden><input type="checkbox" name="damage" value="minor"><span data-i18n="d.minor">벽·기둥에 금이 갔어요(소파)</span></label>
               <label><input type="checkbox" name="damage" value="half"><span data-i18n="d.half">벽·기둥·지붕이 부서졌어요(반파)</span></label>
               <label><input type="checkbox" name="damage" value="full"><span data-i18n="d.full">집이 무너지거나 떠내려갔어요(전파·유실)</span></label>
               <label><input type="checkbox" name="damage" value="goods"><span data-i18n="d.goods">가재도구·집기만 젖었어요</span></label>
@@ -318,6 +339,6 @@
 </main>
 
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script type="module" src="js/app.js?v=20261217a"></script>
+<script type="module" src="js/app.js?v=20261224a"></script>
 </body>
 </html>

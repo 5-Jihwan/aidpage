@@ -1,17 +1,17 @@
 // AidPage — app.js (ES module, no build step)
-import { t, getLang, applyStatic } from './i18n.js?v=20261217a';
-import { stat } from './api.js?v=20261217a';
-import { initMap, map } from './app_map.js?v=20261217a';
-import { activeShelterKinds, getHome, initHome, initLegendDrag, renderAll, renderHome, renderLegend, renderNearest, resetNation, selectEmd } from './app_layers.js?v=20261217a';
-import { escapeHTML, renderCrumb, renderTip } from './app_panel.js?v=20261217a';
-import { applyRulesLang, buildLangButtons, initCards, initLang, initPWA, initPanel, initProfile, initPush, initSize, initWelcome, reportError, setSit, setTab } from './app_ui.js?v=20261217a';
-import { applyShare, initWizard, lawDoc, lawRefEn, renderRulesTable, renderSiteStats, statVisit, syncWizardLoc } from './app_wizard.js?v=20261217a';
-import { initShelters } from './shelters.js?v=20261217a';
-import { initSearch, initWxSel } from './app_wx.js?v=20261217a';
+import { t, getLang, applyStatic } from './i18n.js?v=20261224a';
+import { stat } from './api.js?v=20261224a';
+import { initMap, map } from './app_map.js?v=20261224a';
+import { activeShelterKinds, getHome, initHome, initLegendDrag, renderAll, renderHome, renderLegend, renderNearest, resetNation, selectEmd } from './app_layers.js?v=20261224a';
+import { escapeHTML, renderCrumb, renderTip } from './app_panel.js?v=20261224a';
+import { applyRulesLang, buildLangButtons, initCards, initLang, initPWA, initPanel, initProfile, initPush, initSize, initWelcome, reportError, setSit, setTab } from './app_ui.js?v=20261224a';
+import { applyShare, initWizard, lawDoc, lawRefEn, renderRulesTable, renderSiteStats, statVisit, syncWizardLoc } from './app_wizard.js?v=20261224a';
+import { initShelters } from './shelters.js?v=20261224a';
+import { initSearch, initWxSel } from './app_wx.js?v=20261224a';
 
 export let setRulesLang = () => {}, loadRules = null, evaluate = null, formatKRW = n => (n || 0).toLocaleString('ko-KR') + '원';
 
-try { const m = await import('./rules.js?v=20261217a'); loadRules = m.loadRules; evaluate = m.evaluate; if (m.formatKRW) formatKRW = m.formatKRW; if (m.setRulesLang) setRulesLang = m.setRulesLang; } catch (e) { console.warn('rules.js not available', e); }
+try { const m = await import('./rules.js?v=20261224a'); loadRules = m.loadRules; evaluate = m.evaluate; if (m.formatKRW) formatKRW = m.formatKRW; if (m.setRulesLang) setRulesLang = m.setRulesLang; } catch (e) { console.warn('rules.js not available', e); }
 
 export const $ = (s, r = document) => r.querySelector(s);
 

@@ -15,11 +15,11 @@
     "ID",
     "Resident registration (can be pulled by the office)"
    ],
-   "basis": "Regulation art. 4(1)2(a) · Annex 1 §2(a) (flooded home: MOLIT notice amount, 100% grant) + MOLIT unit cost"
+   "basis": "Regulation art. 4(1)2(a) · Annex 1 §2(a) (flooded home: MOLIT notice amount, 100% grant) · MOLIT Notice 2026-90 (₩3.5M per household)"
   },
   "cash.house_full": {
    "label": "Disaster relief payment — home destroyed/washed away",
-   "amount_text": "Grant ₩20M–36M (by floor area) + loan 60–70%",
+   "amount_text": "Grant ₩22M–39.5M (by floor area) + loan 60–70%",
    "summary": "For a destroyed or washed-away home: 30% of recovery cost as a grant, 60–70% as a loan, remainder self-paid.",
    "where": "Community center (mayor/county/district office)",
    "docs": [
@@ -32,7 +32,7 @@
   },
   "cash.house_half": {
    "label": "Disaster relief payment — home half-destroyed",
-   "amount_text": "Grant ₩10M–18M (50% of full) + loan",
+   "amount_text": "Grant ₩11M–20M (by floor area; calculated from the notified unit cost) + loan",
    "summary": "Half-destroyed home: 50% of the full-destruction base with the same split (30% grant · loan · self).",
    "where": "Community center",
    "docs": [
@@ -41,7 +41,7 @@
     "Building register or proof of ownership",
     "ID"
    ],
-   "basis": "Regulation Annex 1 §2(a) and Note 2 (half-destroyed = 50% of full base)"
+   "basis": "Regulation Annex 1 §2(a) (half-destroyed home: MOLIT notice amount, 30% grant) · MOLIT Notice 2026-90 · Regulation Annex 3"
   },
   "cash.tenant_subsidy": {
    "label": "Tenant subsidy — destroyed/half-destroyed home",
@@ -54,7 +54,7 @@
     "Resident registration",
     "ID"
    ],
-   "basis": "Regulation Annex 1 §2(a) (tenant subsidy: amount by MOIS notice) + MOIS notice"
+   "basis": "Regulation Annex 1 §2(a) (tenant subsidy: MOIS notice amount, 100%) · MOIS Notice 2026-14 (deposit ₩6M / rent ₩6M per household)"
   },
   "cash.small_biz_stability": {
    "label": "Small-business stabilization payment",
@@ -83,19 +83,19 @@
    "basis": "Regulation art. 4(1)2(g) · Annex 1 §2(g) (Presidential Decree No. 35875, amended 2025-11-27)"
   },
   "cash.relief_living": {
-   "label": "Living-stability relief (meals & living costs at temporary housing)",
-   "amount_text": "Daily meal and living allowance by household size (current rates unconfirmed)",
-   "summary": "For displaced households staying in temporary housing: daily meal and living allowance by number of members.",
+   "label": "Living-stability relief pay (long-term relief for displaced people)",
+   "amount_text": "₩10,000 per person per day · 7 days (flooded · minor) · 30 days (half-destroyed) · 60 days (destroyed · washed away)",
+   "summary": "Relief pay for displaced people with housing damage. The relief period is fixed at 7 days for flooded or minor damage, 30 days for half-destroyed and 60 days for destroyed or washed-away homes.",
    "where": "Community center / municipality running the shelter",
    "docs": [
     "Displaced-person registration (by the municipality)",
     "Resident registration"
    ],
-   "basis": "Regulation art. 4(1)1 · Annex 1 §1 (living-stability relief: meals, living allowance)"
+   "basis": "Regulation art. 4(1)1(b) · Annex 1 §1(b)2) long-term relief (7 / 30 / 60 days) · MOIS Notice 2026-14 (₩10,000 per person per day)"
   },
   "cash.death_missing": {
    "label": "Condolence payment — death or missing",
-   "amount_text": "Head of household ₩20M / member ₩10M (as reported)",
+   "amount_text": "₩20M per person",
    "summary": "Paid to the family when a natural disaster causes death or disappearance.",
    "where": "Community center",
    "docs": [
@@ -103,11 +103,11 @@
     "Death certificate or missing-person report",
     "Family relation certificate"
    ],
-   "basis": "Regulation art. 4(1)1(a) · Annex 1 §1(a) (death/missing condolence payment)"
+   "basis": "Regulation art. 4(1)1(a) · art. 9(1)1 · MOIS Notice 2026-14 (death/missing: ₩20M per person)"
   },
   "cash.injury": {
    "label": "Condolence payment — injury",
-   "amount_text": "Head of household ₩10M / member ₩5M (as reported)",
+   "amount_text": "Injury grade 1–7: ₩10M / grade 8–14: ₩5M",
    "summary": "Paid for disaster injuries that meet a disability grade.",
    "where": "Community center",
    "docs": [
@@ -115,7 +115,7 @@
     "Medical certificate (disability grade)",
     "ID"
    ],
-   "basis": "Regulation art. 4(1)1(a) · Annex 1 §1(a) (injury condolence payment)"
+   "basis": "Regulation art. 4(1)1(a) · art. 9(1)1 · MOIS Notice 2026-14 (injury grade 1–7 ₩10M, grade 8–14 ₩5M per person)"
   },
   "cash.farm_recovery": {
    "label": "Crop, farmland and farm-facility recovery cost",
@@ -484,7 +484,7 @@
    "summary": "Free counselling for victims and families; high-risk cases referred for treatment.",
    "where": "Provincial disaster mental-health center (Korean Red Cross) / crisis line 1577-0199",
    "docs": [],
-   "basis": "Framework Act on Disaster and Safety Management art. 66-2 (psychological recovery) · Disaster Relief Act art. 4"
+   "basis": "Framework Act on Disaster and Safety Management art. 66(5) (counselling for psychological stability and social adjustment) · Disaster Relief Act art. 4(1)7 (psychological recovery support)"
   },
   "indirect.disaster_victim_center": {
    "label": "Joint disaster-victim support center (one-stop desk)",
@@ -595,6 +595,271 @@
     "Photos"
    ],
    "basis": "Regulation art. 4(1)1(c) · Annex 1 §1(c)1) and note 1"
+  },
+  "guide.stay.goods_home": {
+   "label": "Relief supplies even if you stayed home",
+   "amount_text": "Disaster relief supplies",
+   "summary": "You can get relief supplies without going to a shelter if your home was flooded or suffered minor, half or worse damage. If none reached you, ask the community center.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation Annex 1 §1(b)1) emergency relief (relief supplies for people whose home was flooded or suffered minor, half or worse damage)"
+  },
+  "guide.stay.relief_kinds": {
+   "label": "Relief for displaced people",
+   "amount_text": "Shelter · meals · care",
+   "summary": "You can get temporary shelter, meals and daily necessities, medical care and psychological support. The relief agency may pay cash instead when it finds this necessary.",
+   "where": "City/county/district disaster division · shelter staff",
+   "docs": [],
+   "basis": "Disaster Relief Act art. 4(1) (types of relief) · 4(2) (cash relief)"
+  },
+  "guide.stay.relief_period": {
+   "label": "How long relief lasts",
+   "amount_text": "Up to 6 months · can be extended",
+   "summary": "Relief is set within six months, considering the damage and your living conditions. The relief agency (province or municipality) can extend it when needed for housing stability. Ask for an extension before the period ends.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Enforcement Decree of the Disaster Relief Act art. 3 (relief period)"
+  },
+  "guide.stay.shelter_kinds": {
+   "label": "Places used as temporary shelters",
+   "amount_text": "Schools · village halls · senior centers · public lodging",
+   "summary": "Public schools, village halls, senior centers and lodging or training facilities of public bodies can be used as temporary shelters. People who cannot manage in a shelter, such as pregnant women, people with severe disabilities and elderly people needing long-term care, can use hospital facilities. Tell the shelter staff.",
+   "where": "Shelter staff · city/county/district disaster division",
+   "docs": [],
+   "basis": "Disaster Relief Act art. 4-2 (temporary shelters) · Enforcement Decree art. 3-2 (people needing special care) · art. 3-3 (kinds of shelters)"
+  },
+  "guide.stay.agency": {
+   "label": "Which municipality is responsible for relief",
+   "amount_text": "Place of residence or place of the disaster",
+   "summary": "Under the Disaster Relief Act, the relief agency is the province and municipality covering the place where you live or where the disaster happened. If you are staying elsewhere and do not know whom to ask, start with the disaster division of the municipality where the damage happened.",
+   "where": "Disaster division of the municipality where the damage happened",
+   "docs": [],
+   "basis": "Disaster Relief Act art. 2(3) (definition of relief agency)"
+  },
+  "guide.stay.priority": {
+   "label": "Earlier payment for displaced households with housing damage",
+   "amount_text": "May be paid first",
+   "summary": "Relief pay and housing-recovery support may be paid first to displaced people whose housing damage has been confirmed. Ask the community center whether the survey is finished.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation art. 9(9) (payments under Annex 1 §1 and §2(a) may be made first to displaced people with confirmed housing damage)"
+  },
+  "guide.stay.rebuild_elsewhere": {
+   "label": "Relocating or rebuilding the home",
+   "amount_text": "Relocation or rebuilding may also be supported",
+   "summary": "The regulation allows support for people who want to move a flooded or minor/half-damaged home to another site or demolish and rebuild it. When ten or more houses relocate together, the cost of preparing the new village site is supported.",
+   "where": "City/county/district disaster or building division",
+   "docs": [],
+   "basis": "Regulation Annex 1 §2(a) detailed standards (2) relocation/rebuilding, (7) site preparation for group relocation of ten or more houses"
+  },
+  "guide.stay.bills_moved": {
+   "label": "Bill and premium reductions after you move",
+   "amount_text": "Apply yourself with the damage confirmation",
+   "summary": "Reductions of electricity, telecom and city-gas bills and of health-insurance and pension premiums are applied when the municipality that confirmed your damage sends the information to each provider. If your billing address changed because you moved, get a damage confirmation and apply to each provider yourself.",
+   "where": "Community center where the damage happened (confirmation) · each provider",
+   "docs": [
+    "Damage confirmation"
+   ],
+   "basis": "Regulation art. 12(2) (the mayor may provide confirmed damage information to the bodies that give indirect support)"
+  },
+  "guide.gen.grades": {
+   "label": "How housing damage is graded",
+   "amount_text": "Flooded · half-destroyed · destroyed",
+   "summary": "Flooded means the living space was under water and cannot be used without repair. Half-destroyed means main structural parts such as columns, walls or the roof were broken and the home cannot be lived in without repair; destroyed means it must be rebuilt. The grade is decided by the municipal survey.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation Annex 1 §1 notes 3, 5, 6 (definitions of flooded, half-destroyed and destroyed housing)"
+  },
+  "guide.gen.advance": {
+   "label": "Advance payment before the recovery plan is fixed",
+   "amount_text": "At least 20% of the support, in advance",
+   "summary": "When the municipality finds it necessary, it may pay part of the support (at least 20%) before the recovery plan is fixed. To receive an advance, report the damage to the municipality covering your place of residence.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Framework Act on Disaster and Safety Management art. 66-2 (advance payment) · Enforcement Decree art. 73-3 (at least 20/100)"
+  },
+  "guide.gen.small_damage": {
+   "label": "When damage is too small for national funding",
+   "amount_text": "Supported by the local government",
+   "summary": "Even when the damage is too small for national funding (disaster index under 300), the local government is required to provide support. Details are set locally, so ask the community center.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation art. 6(8) (index under 300 excluded from national funding) · art. 8(3)2 and 8(4) (local government supports in that case)"
+  },
+  "guide.gen.no_seizure": {
+   "label": "Support money cannot be seized",
+   "amount_text": "No seizure, collateral or transfer",
+   "summary": "By law, money and goods provided as disaster support, and the right to receive them, cannot be transferred, seized or pledged as collateral. If a natural-disaster relief payment cannot be received because the bank account is under seizure, it can be paid to a family member with the person’s consent, or directly to the person.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Framework Act on Disaster and Safety Management art. 66(7)"
+  },
+  "guide.gen.excluded": {
+   "label": "Cases excluded from national funding",
+   "amount_text": "Ignoring evacuation orders · unlawful buildings",
+   "summary": "Damage that happened or grew because evacuation orders or other preventive measures were not followed, or through intent or gross negligence, is excluded from national funding. Damage to unlawful buildings is also excluded, but this exclusion does not apply to a home that is lawfully restored. Housing damage to an empty house with no household goods where nobody lived is also excluded.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Regulation art. 6(4) (unlawful buildings; lawfully rebuilt homes excepted) · 6(6) (not following evacuation orders, intent or gross negligence)"
+  },
+  "guide.hz.flood_resident": {
+   "label": "Flood payment goes to the people actually living there",
+   "amount_text": "Paid to the actual residents",
+   "summary": "The payment for a flooded home goes to the owner or tenant who actually lives there. Tenants living in the home are covered; an empty house nobody lived in is excluded from housing-recovery support. If a tenant does not do the repairs (for example because they moved out), half of the payment goes to the owner. If a home floods again in the same year without having been repaired, repair costs are supported only once.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation Annex 1 §2(a) detailed standards (1) empty houses excluded, (5) flood damage is supported for the owner or tenant actually living there"
+  },
+  "guide.hz.quake_minor": {
+   "label": "Earthquake damage grades (minor · half · destroyed)",
+   "amount_text": "Minor · half-destroyed · destroyed",
+   "summary": "Minor damage means cracks in main structural parts such as columns, walls or the roof, so that the home cannot be used without repair. Half-destroyed means those parts were broken and need repair; destroyed means the home must be rebuilt. The minor grade exists only for earthquake damage. Recognised cases: a wall crack at least 2 mm wide and 2 m long, an entrance door so warped it must be replaced, window frames too twisted to use, or 2 m² or more of roofing that must be re-laid. Hairline cracks fixed by plastering or wallpaper, and damage only to tiles or window glass, are excluded.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation art. 4(1)1(b) (minor damage limited to earthquakes) · Annex 1 §1 notes 4, 5, 6"
+  },
+  "guide.hz.quake_safety": {
+   "label": "Safety evaluation of damaged buildings",
+   "amount_text": "Evaluation of whether the building can be used",
+   "summary": "After earthquake damage, the municipality must send an expert team to evaluate whether a building can be used and tell you the result together with precautions. If you need the evaluation urgently, ask the disaster division.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Act on Countermeasures against Earthquakes and Volcanic Eruptions art. 21 (risk evaluation of damaged facilities) · 21-2 (safety measures) · Enforcement Decree art. 13-2"
+  },
+  "guide.hz.farm_riverside": {
+   "label": "Damage to farming on river land",
+   "amount_text": "Snow, wind, earthquake and drought damage is supported",
+   "summary": "Damage to farming done under a river-occupancy permit is excluded from national funding, but damage to farm facilities and crops from heavy snow, earthquake, drought or strong wind is supported.",
+   "where": "Eup/myeon/dong community center",
+   "docs": [],
+   "basis": "Regulation art. 6(7) (river-occupancy farming excluded, except damage from heavy snow, earthquake, drought or strong wind)"
+  },
+  "guide.fire.scope": {
+   "label": "Wildfire and fire follow the social-disaster rules",
+   "amount_text": "Depends on a special disaster area declaration",
+   "summary": "Living-stability support for social disasters such as wildfire and fire applies to areas declared special disaster areas. Where no declaration is made, the local government ordinance sets the support.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Regulation on Cost-Sharing Standards for Social Disaster Relief and Recovery art. 2 (scope) · Framework Act on Disaster and Safety Management art. 66(4) (ordinance where not declared)"
+  },
+  "guide.fire.report": {
+   "label": "Deadline to report social-disaster damage",
+   "amount_text": "10 days from the declaration",
+   "summary": "To receive living-stability support for a social disaster, file the social-disaster damage report with the municipality within 10 days from the day the special disaster area is declared. Unlike natural disasters, the clock starts at the declaration.",
+   "where": "Eup/myeon/dong community center · city/county/district disaster division",
+   "docs": [
+    "Social-disaster damage report (Form 1)"
+   ],
+   "basis": "Regulation on Cost-Sharing Standards for Social Disaster Relief and Recovery art. 5(2), 5(4), 5(5) (unavoidable reasons, extension)"
+  },
+  "guide.fire.housing": {
+   "label": "Housing costs and relief in a social disaster",
+   "amount_text": "Eligible for housing-cost support",
+   "summary": "People whose home was damaged or lost, people who can no longer stay where they lived because damage is expected, and people who had to move for the disaster response are eligible for housing-cost support. Amounts are set for each disaster.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Regulation on Cost-Sharing Standards for Social Disaster Relief and Recovery art. 3(1)1(c) (housing costs) · 1(d) (relief)"
+  },
+  "guide.fire.relief": {
+   "label": "Shelter, supplies and counselling apply to every kind of disaster",
+   "amount_text": "Relief regardless of the kind of disaster",
+   "summary": "Temporary shelter, meals and daily necessities, medical care and psychological support are provided under the Disaster Relief Act for natural and social disasters alike.",
+   "where": "Shelter staff · city/county/district disaster division",
+   "docs": [],
+   "basis": "Disaster Relief Act art. 2(1) (displaced person: anyone harmed by a disaster under art. 3(1) of the Framework Act) · art. 4 (types of relief)"
+  },
+  "cash.house_minor": {
+   "label": "Disaster relief payment — minor earthquake damage to a home",
+   "amount_text": "₩1M per building (calculated from the ₩0.9M notified unit cost)",
+   "summary": "For the owner of a home whose main structure (columns, walls, roof) cracked in an earthquake so that it cannot be lived in without repair.",
+   "where": "Community center",
+   "docs": [
+    "Damage report",
+    "Photos",
+    "Building register or proof of ownership",
+    "ID"
+   ],
+   "basis": "Regulation art. 4(1)2(a) · Annex 1 §2(a)3) minor damage (MOLIT notice amount, 100% grant, earthquakes only, paid to the owner) · MOLIT Notice 2026-90 · Regulation Annex 3"
+  },
+  "guide.stay.temp_house": {
+   "label": "Modular temporary housing: period and bills",
+   "amount_text": "Up to 12 months · can be extended",
+   "summary": "A modular temporary home is provided for up to 12 months, until you repair your home or move to rental housing. If recovery takes longer, the managing office (city/county/district) can extend it in units of up to 12 months, so ask before the period ends. You pay the electricity and water bills. Support can end if you come to own another home during the period or, without good reason, do not follow the recovery plan in your application.",
+   "where": "City/county/district disaster division (managing office)",
+   "docs": [],
+   "basis": "Operating Guidelines for Modular Temporary Housing (MOIS Notice 2026-50, in force 6 Aug 2026) art. 7 · occupant notes on the application form"
+  },
+  "guide.stay.tenant_free": {
+   "label": "Tenant subsidy and the place you moved to",
+   "amount_text": "Only where a deposit or rent is paid",
+   "summary": "The tenant subsidy is based on the actual deposit or six months of rent for the place you moved to. It does not apply if you moved somewhere that costs no deposit or rent, such as company housing, an empty house or your parents’ home. It is paid after the deposit or rent is confirmed, so keep your lease.",
+   "where": "Community center",
+   "docs": [],
+   "basis": "Guidelines for Natural Disaster Damage Surveys and Recovery Planning (MOIS Directive 427), annex (tenant subsidy) · Standards for Advance Payment of Disaster Relief (MOIS Notice 2026-15) art. 4(3)3"
+  },
+  "guide.stay.buy_ok": {
+   "label": "If you buy a home instead of rebuilding",
+   "amount_text": "Buying also qualifies",
+   "summary": "The survey guidelines state that the relief payment and the loan are both provided in full even if you buy another home instead of rebuilding a half-destroyed or destroyed one. If you plan to do so, tell the city/county/district office in advance.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Guidelines for Natural Disaster Damage Surveys and Recovery Planning (MOIS Directive 427), annex (destroyed/half-destroyed homes: full payment and loan also when a home is purchased)"
+  },
+  "guide.stay.fund_moved": {
+   "label": "Donated relief funds do not depend on moving",
+   "amount_text": "Covered even after moving",
+   "summary": "Donated relief funds go to the owner or tenants who lived in the home, whether or not they have moved since. Where a house has several tenants, every tenant who suffered damage is covered.",
+   "where": "Community center",
+   "docs": [],
+   "basis": "Guidelines for Natural Disaster Damage Surveys and Recovery Planning (MOIS Directive 427), annex (housing: donated funds are paid regardless of moving; all affected tenants are covered)"
+  },
+  "guide.gen.online": {
+   "label": "Reporting damage online",
+   "amount_text": "Report without visiting",
+   "summary": "You can also report damage online under “Private property damage report” on Safekorea24 (safekorea.go.kr). After entering the details you must press the submit button for the report to reach the local government. Foreign nationals report private property damage at a community (administrative welfare) center.",
+   "where": "Safekorea24 website",
+   "docs": [],
+   "basis": "Safekorea24 “Private property damage report” page (MOIS)"
+  },
+  "guide.hz.flood_after": {
+   "label": "Before using a home again after the water recedes",
+   "amount_text": "Use after gas and electricity checks",
+   "summary": "In a flooded home, check that the gas is off and the circuit breaker is down, and use them only after a safety check by Korea Gas Safety Corporation (1544-4500), Korea Electrical Safety Corporation (1588-7500) or a professional. Gas may leak, so open the windows and air the home well, and do not use matches or lighters before that. Do not eat food or ingredients that were under water. Take photos before repairing damaged parts.",
+   "where": "Korea Gas Safety Corporation 1544-4500 · Korea Electrical Safety Corporation 1588-7500",
+   "docs": [],
+   "basis": "Public action guide — heavy rain and typhoon, after the event (MOIS Safekorea24)"
+  },
+  "guide.hz.landslide_after": {
+   "label": "Around a landslide site",
+   "amount_text": "More landslides possible",
+   "summary": "If you were hit by a landslide: more landslides can occur at the site and nearby, so stay away from the damaged area. Decide whether to return home with guidance from the city/county/district office or community center, and report to them if you fear further damage. Landslides can also be reported to 119, the Korea Forest Service situation room (042-481-4119) or the Smart Forest Disaster app.",
+   "where": "City/county/district office · community center · Forest disaster situation room 042-481-4119",
+   "docs": [],
+   "basis": "Public action guide — landslide, after the event (Korea Forest Service · MOIS Safekorea24)"
+  },
+  "guide.hz.snow_after": {
+   "label": "Clearing snow and repairing facilities",
+   "amount_text": "In daylight · two or more people",
+   "summary": "Old buildings and greenhouses under heavy snow can collapse, so keep away, and enter facilities at risk of collapse only after they are checked. Clear snow in daylight with at least two people and with safety secured; do not do risky work such as climbing onto a roof. Take photos before repairing damaged facilities.",
+   "where": "City/county/district office · community center",
+   "docs": [],
+   "basis": "Public action guide — heavy snow (MOIS Safekorea24)"
+  },
+  "guide.hz.wind_after": {
+   "label": "After strong wind",
+   "amount_text": "Keep away from fallen power lines",
+   "summary": "Do not approach or touch power lines lying on the ground. If you see electrical equipment damaged by the wind, do not touch it because of the risk of electric shock; call 119 or the city/county/district office.",
+   "where": "119 · city/county/district office",
+   "docs": [],
+   "basis": "Public action guide — strong wind, after the wind passes (MOIS Safekorea24)"
+  },
+  "guide.gen.extend": {
+   "label": "When roads or phones are cut off and you cannot report in time",
+   "amount_text": "Reporting period can be extended",
+   "summary": "Considering the nature and scale of the disaster and the state of transport and communications in the area, the city/county/district can extend the damage-report period. If you are late because roads were cut or you could not be reached, explain this and ask whether the period was extended.",
+   "where": "City/county/district disaster division",
+   "docs": [],
+   "basis": "Regulation art. 9(7) (the report period can be extended considering the nature and scale of the disaster and transport and communications in the area)"
   }
  },
  "steps": {

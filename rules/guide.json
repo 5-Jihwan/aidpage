@@ -1,0 +1,1131 @@
+{
+  "meta": {
+    "title": "안내 (지금 지내는 곳 · 재난 종류별로 달라지는 것) — 금액 계산에 넣지 않는 항목",
+    "asof": "2026-12-24",
+    "sources": [
+      {
+        "name": "재해구호법 제2조·제4조·제4조의2",
+        "url": "https://www.law.go.kr/법령/재해구호법"
+      },
+      {
+        "name": "재해구호법 시행령 제1조의2·제3조·제3조의2·제3조의3",
+        "url": "https://www.law.go.kr/법령/재해구호법시행령"
+      },
+      {
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정 제4조·제6조·제8조·제9조·제12조·별표 1",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945"
+      },
+      {
+        "name": "재난 및 안전관리 기본법 제66조·제66조의2, 같은 법 시행령 제73조의3",
+        "url": "https://www.law.go.kr/법령/재난및안전관리기본법"
+      },
+      {
+        "name": "지진·화산재해대책법 제21조, 같은 법 시행령 제13조의2",
+        "url": "https://www.law.go.kr/법령/지진·화산재해대책법"
+      },
+      {
+        "name": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정 제2조·제3조·제5조",
+        "url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279949"
+      },
+      {
+        "name": "자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표",
+        "url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000276144"
+      },
+      {
+        "name": "임시주거용 조립주택 운영지침(행정안전부고시 제2026-50호)",
+        "url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283724"
+      },
+      {
+        "name": "재난지원금 선지급 비율·절차 등에 관한 기준(행정안전부고시 제2026-15호)",
+        "url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000276148"
+      },
+      {
+        "name": "국민안전24 국민행동요령·사유재산 피해신고 (행정안전부)",
+        "url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=heavyRain&menuSn=4"
+      }
+    ],
+    "note": "group=guide, channel=info. 조건에 stay(지금 지내는 곳)나 hazard(재난 종류)를 둔다. 합계·서류 목록·'조건이 맞으면 받는 것'에는 들어가지 않는다. 문장은 조문에 있는 내용만 옮기고, 금액은 적지 않는다. 2026-12-24 국가법령정보센터 현행 조문과 대조."
+  },
+  "rules": [
+    {
+      "id": "guide.stay.goods_home",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제4조",
+        "annex": "별표1"
+      },
+      "group": "guide",
+      "label": "집에 남아 있어도 받는 구호물품",
+      "summary": "대피소에 가지 않았어도 집이 침수되거나 소파·반파 이상 피해를 입었으면 재해구호물품을 받을 수 있습니다. 받지 못했으면 읍·면·동에 물어보세요.",
+      "amount_krw": null,
+      "amount_text": "재해구호물품",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "home",
+          "host"
+        ],
+        "housing": [
+          "own",
+          "rent"
+        ],
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 별표 1 제1호 나목 1) 응급 구호 (주택이 침수되거나 소파·반파 이상의 피해를 입은 사람에게 재해구호물품 지원)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "별표 1은 대피소 입소를 조건으로 두지 않는다. 물품 구성·배부 방법은 지자체 재해구호계획에 따름."
+    },
+    {
+      "id": "guide.stay.relief_kinds",
+      "law": {
+        "mst": "259439",
+        "name": "재해구호법",
+        "art": "제4조"
+      },
+      "group": "guide",
+      "label": "이재민이 받는 구호",
+      "summary": "임시주거시설, 급식과 생활필수품, 의료, 심리회복 지원을 받을 수 있습니다. 구호기관이 필요하다고 인정하면 현금으로 구호할 수도 있습니다.",
+      "amount_krw": null,
+      "amount_text": "임시주거·급식·생필품·의료·심리 지원",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "shelter",
+          "temp",
+          "host"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서 · 대피소 담당자",
+      "docs": [],
+      "basis": "재해구호법 제4조제1항(구호의 종류)·제2항(현금 구호)",
+      "basis_url": "https://www.law.go.kr/법령/재해구호법/제4조",
+      "effective_from": "2024-07-31",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "구호의 종류 여덟 가지 가운데 주민이 직접 받는 것만 적음(감염병 예방·위생지도·장사 지원은 생략). 이재민 기준은 시행령 제1조의2."
+    },
+    {
+      "id": "guide.stay.relief_period",
+      "law": {
+        "mst": "282995",
+        "name": "재해구호법 시행령",
+        "art": "제3조"
+      },
+      "group": "guide",
+      "label": "구호 기간",
+      "summary": "구호는 피해와 생활 형편을 보아 6개월 안에서 정합니다. 주거 안정에 필요하다고 구호기관(시·도, 시·군·구)이 인정하면 더 늘릴 수 있습니다. 기간이 끝나 간다면 미리 연장을 요청하세요.",
+      "amount_krw": null,
+      "amount_text": "6개월 이내 · 연장 가능",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "shelter",
+          "temp",
+          "host"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재해구호법 시행령 제3조(구호기간)",
+      "basis_url": "https://www.law.go.kr/법령/재해구호법시행령/제3조",
+      "effective_from": "2026-02-01",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "조문: 「6개월 이내로 한다. 다만, 구호기관이 이재민의 주거 안정을 위하여 필요하다고 인정하는 경우에는 구호기간을 연장할 수 있다.」 임시조립주택의 거주 기간은 별도 지침."
+    },
+    {
+      "id": "guide.stay.shelter_kinds",
+      "law": {
+        "mst": "259439",
+        "name": "재해구호법",
+        "art": "제4조의2"
+      },
+      "group": "guide",
+      "label": "임시주거시설로 쓰는 곳",
+      "summary": "국공립 학교, 마을회관, 경로당, 공공기관의 숙박·연수시설을 임시주거시설로 쓸 수 있습니다. 임산부, 중증장애인, 장기요양이 필요한 어르신처럼 대피소 생활이 어려운 사람은 병원급 의료기관의 시설을 쓸 수 있으니 대피소 담당자에게 알리세요.",
+      "amount_krw": null,
+      "amount_text": "학교·마을회관·경로당·공공 숙박시설",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "shelter"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "대피소 담당자 · 시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재해구호법 제4조의2(임시주거시설의 사용 등) · 같은 법 시행령 제3조의2(구호약자)·제3조의3(임시주거시설의 종류)",
+      "basis_url": "https://www.law.go.kr/법령/재해구호법/제4조의2",
+      "effective_from": "2024-07-31",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "구호약자: 임산부, 중증장애인, 노인장기요양보험법의 노인등, 그 밖에 신체질환 등으로 구호기관이 인정하는 사람(시행령 제3조의2)."
+    },
+    {
+      "id": "guide.stay.agency",
+      "law": {
+        "mst": "259439",
+        "name": "재해구호법",
+        "art": "제2조"
+      },
+      "group": "guide",
+      "label": "구호를 맡는 시·군·구",
+      "summary": "재해구호법은 이재민의 거주지나 재해가 일어난 곳을 맡은 시·도와 시·군·구를 구호기관으로 정합니다. 다른 지역에 머물러서 어디에 요청할지 모르겠으면 피해가 난 곳의 시·군·구 재난 부서에 먼저 물어보세요.",
+      "amount_krw": null,
+      "amount_text": "거주지 또는 재해 발생지",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "host",
+          "moved"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "피해가 난 곳의 시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재해구호법 제2조제3호(구호기관의 정의)",
+      "basis_url": "https://www.law.go.kr/법령/재해구호법/제2조",
+      "effective_from": "2024-07-31",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "조문은 관할만 정한다. 머무는 곳의 시·군·구가 실제로 어떤 구호를 하는지는 사안별."
+    },
+    {
+      "id": "guide.stay.priority",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제9조"
+      },
+      "group": "guide",
+      "label": "주택 피해 이재민 우선 지급",
+      "summary": "주택 피해가 확인된 이재민에게는 구호비와 주택 복구 지원금을 먼저 지급할 수 있습니다. 조사가 끝났는지 읍·면·동에 물어보세요.",
+      "amount_krw": null,
+      "amount_text": "먼저 지급할 수 있음",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "shelter",
+          "temp",
+          "host",
+          "moved"
+        ],
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 제9조제9항 (주택피해가 확인된 이재민에게 별표 1 제1호 및 제2호가목의 재난지원금을 우선적으로 지급할 수 있다)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "「지급할 수 있다」는 재량 규정."
+    },
+    {
+      "id": "guide.stay.rebuild_elsewhere",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제4조",
+        "annex": "별표1"
+      },
+      "group": "guide",
+      "label": "옮겨 짓거나 다시 짓는 경우",
+      "summary": "소파·반파되거나 침수된 집을 다른 자리로 옮겨 짓거나(이축) 헐고 다시 짓기(개축)를 원하는 사람도 지원할 수 있다고 정해져 있습니다. 주택 10동 이상을 함께 옮기는 경우에는 마을 기반을 만드는 사업비를 지원합니다.",
+      "amount_krw": null,
+      "amount_text": "이축·개축도 지원할 수 있음",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "temp",
+          "host",
+          "moved"
+        ],
+        "housing": [
+          "own"
+        ],
+        "damage": [
+          "flood",
+          "minor",
+          "half"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난·건축 부서",
+      "docs": [],
+      "basis": "규정 별표 1 제2호 가목 세부기준 (2) 이축·개축 지원, (7) 10동 이상 집단이주 시 마을기반 조성 사업비",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "(2)는 「지원할 수 있다」는 재량 규정. 지원 금액은 국토교통부 고시."
+    },
+    {
+      "id": "guide.stay.bills_moved",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제12조"
+      },
+      "group": "guide",
+      "label": "이사한 뒤의 요금·보험료 감면",
+      "summary": "전기·통신·도시가스 요금과 건강보험료·국민연금 감면은 피해를 확인한 시·군·구가 각 기관에 피해 정보를 보내서 적용됩니다. 이사해서 고지서 주소가 바뀌었다면 피해사실확인서를 받아 각 기관에 직접 신청하세요.",
+      "amount_krw": null,
+      "amount_text": "피해사실확인서로 직접 신청",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "moved"
+        ]
+      },
+      "channel": "info",
+      "where": "피해가 난 곳의 읍·면·동(확인서 발급) · 각 기관 고객센터",
+      "docs": [
+        "피해사실확인서"
+      ],
+      "basis": "규정 제12조제2항 (시장·군수·구청장이 피해사실을 확인한 뒤 그 정보를 간접 지원 실시기관에 제공할 수 있다)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "이사한 뒤에도 감면이 이어지는지는 기관마다 기준이 달라 조문으로 확인되지 않음. 그래서 '직접 신청'으로 안내."
+    },
+    {
+      "id": "guide.stay.temp_house",
+      "group": "guide",
+      "label": "임시주거용 조립주택의 기간과 요금",
+      "summary": "임시주거용 조립주택은 12개월 안에서, 집을 복구하거나 임대주택 등으로 옮길 때까지 지원합니다. 복구가 길어지면 관리기관(시·군·구)이 12개월 안의 단위로 기간을 늘릴 수 있으니 끝나기 전에 연장을 요청하세요. 살면서 쓰는 전기·상하수도 요금은 입주자가 냅니다. 지원 기간에 다른 주택을 소유하게 되거나 신청서에 적은 복구 계획을 정당한 사유 없이 지키지 않으면 지원이 끝날 수 있습니다.",
+      "amount_krw": null,
+      "amount_text": "12개월 이내 · 연장 가능",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "temp"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서 (조립주택 관리기관)",
+      "docs": [],
+      "basis": "임시주거용 조립주택 운영지침(행정안전부고시 제2026-50호, 2026.8.6 시행) 제7조(지원 기간) · 별지 서식의 입주자 유의사항(전기·상하수도 요금 등은 입주자 부담)",
+      "basis_url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000283724",
+      "effective_from": "2026-08-06",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "임시 주택 가운데 조립주택에 해당하는 내용. 공공임대·숙박시설에는 다른 기준이 적용된다."
+    },
+    {
+      "id": "guide.stay.tenant_free",
+      "group": "guide",
+      "label": "세입자 보조와 옮겨 간 집",
+      "summary": "세입자 보조는 옮겨 간 집의 실제 보증금이나 6개월 임대료를 기준으로 줍니다. 사택, 빈집, 부모 집처럼 보증금이나 임대료가 들지 않는 곳으로 옮긴 경우는 빠집니다. 보증금이나 임대료를 확인한 뒤에 지급하니 임대차 계약서를 챙겨 두세요.",
+      "amount_krw": null,
+      "amount_text": "보증금·임대료가 드는 경우",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "temp",
+          "host",
+          "moved"
+        ],
+        "housing": [
+          "rent"
+        ],
+        "damage": [
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표 「세입자 보조」 항목 · 재난지원금 선지급 비율·절차 등에 관한 기준(행정안전부고시 제2026-15호) 제4조③3호",
+      "basis_url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000276144",
+      "effective_from": "2026-03-19",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": ""
+    },
+    {
+      "id": "guide.stay.buy_ok",
+      "group": "guide",
+      "label": "집을 사서 옮기는 경우",
+      "summary": "반파·전파된 집을 다시 짓지 않고 다른 집을 사는 경우에도 재난지원금과 융자금을 모두 지원한다고 피해조사 요령에 적혀 있습니다. 그렇게 할 생각이면 시·군·구에 미리 알리세요.",
+      "amount_krw": null,
+      "amount_text": "집을 사도 지원",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "temp",
+          "host",
+          "moved"
+        ],
+        "housing": [
+          "own"
+        ],
+        "damage": [
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표 「주택 전파·반파」 항목 (주택을 구입할 경우에도 재난지원금 및 융자금 전액 지원)",
+      "basis_url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000276144",
+      "effective_from": "2026-03-19",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": ""
+    },
+    {
+      "id": "guide.stay.fund_moved",
+      "group": "guide",
+      "label": "국민 성금은 이사와 관계없음",
+      "summary": "국민 성금(의연금)은 그 집에 살던 소유자와 세입자에게 주는 돈이어서 이사했는지와 관계없이 지원합니다. 세입자가 여럿인 집은 피해를 입은 세입자 모두가 대상입니다.",
+      "amount_krw": null,
+      "amount_text": "이사해도 대상",
+      "unit": "",
+      "conditions": {
+        "stay": [
+          "temp",
+          "host",
+          "moved"
+        ],
+        "housing": [
+          "own",
+          "rent"
+        ],
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표 「주택 복구」 항목 (의연금 지원은 이사 여부와 무관, 피해를 입은 세입자는 모두 의연금 지원)",
+      "basis_url": "https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000276144",
+      "effective_from": "2026-03-19",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": ""
+    },
+    {
+      "id": "guide.gen.grades",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제4조",
+        "annex": "별표1"
+      },
+      "group": "guide",
+      "label": "주택 피해 등급 기준",
+      "summary": "침수는 사는 공간이 물에 잠겨 수리해야 쓸 수 있는 경우입니다. 반파는 기둥·벽체·지붕 같은 주요 구조부가 부서져 수리해야 살 수 있는 경우, 전파는 다시 지어야 살 수 있는 경우입니다. 등급은 시·군·구 조사로 정해집니다.",
+      "amount_krw": null,
+      "amount_text": "침수·반파·전파",
+      "unit": "",
+      "conditions": {
+        "housing": [
+          "own",
+          "rent"
+        ],
+        "damage": [
+          "flood",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 별표 1 제1호 비고 3·5·6 (주택의 침수·반파·전파 정의)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "지진은 guide.hz.quake_minor가 소파까지 포함해 따로 안내."
+    },
+    {
+      "id": "guide.gen.advance",
+      "law": {
+        "mst": "282883",
+        "name": "재난 및 안전관리 기본법",
+        "art": "제66조의2"
+      },
+      "group": "guide",
+      "label": "복구계획 확정 전 선지급",
+      "summary": "시·군·구가 필요하다고 판단하면 복구계획이 확정되기 전에 지원금 일부(20% 이상)를 먼저 지급할 수 있습니다. 선지급을 받으려면 거주지를 맡은 시·군·구에 피해를 신고해야 합니다.",
+      "amount_krw": null,
+      "amount_text": "지원금의 20% 이상을 먼저",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full",
+          "goods",
+          "injury",
+          "death"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재난 및 안전관리 기본법 제66조의2(복구비 등의 선지급) · 같은 법 시행령 제73조의3(선지급 비율 100분의 20 이상)",
+      "basis_url": "https://www.law.go.kr/법령/재난및안전관리기본법/제66조의2",
+      "effective_from": "2026-07-22",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "「미리 지급할 수 있다」는 재량 규정. 구체 비율·절차는 행정안전부 고시. 신고처는 시행령 제73조의3제2항(거주지, 사무소 또는 영업소의 소재지를 관할하는 시장·군수·구청장)."
+    },
+    {
+      "id": "guide.gen.small_damage",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제8조"
+      },
+      "group": "guide",
+      "label": "피해가 작아 국고 지원에서 빠진 경우",
+      "summary": "피해가 작아서(재난지수 300 미만) 국고 지원 대상에서 빠져도 지방자치단체가 지원하도록 정해져 있습니다. 세부 기준은 지자체가 정하니 읍·면·동에 물어보세요.",
+      "amount_krw": null,
+      "amount_text": "지자체가 지원",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full",
+          "goods"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 제6조제8호(재난지수 300 미만은 국고 지원 제외) · 제8조제3항제2호(이 경우 지방자치단체의 장이 지원)·제4항",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "재난지수는 지원기준지수에 피해 물량을 곱해 산정(규정 제3조). 주민이 직접 계산할 값이 아니어서 숫자 설명은 줄임."
+    },
+    {
+      "id": "guide.gen.no_seizure",
+      "law": {
+        "mst": "282883",
+        "name": "재난 및 안전관리 기본법",
+        "art": "제66조"
+      },
+      "group": "guide",
+      "label": "지원금은 압류할 수 없음",
+      "summary": "재난 지원으로 받는 금품과 그것을 받을 권리는 남에게 넘기거나 압류하거나 담보로 잡을 수 없다고 법에 정해져 있습니다. 자연재난 재난지원금은 통장이 압류되어 받기 어려우면 본인 동의를 받아 가족 등에게 지급하거나 본인에게 직접 지급할 수 있습니다.",
+      "amount_krw": null,
+      "amount_text": "압류·담보·양도 금지",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full",
+          "goods",
+          "injury",
+          "death"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재난 및 안전관리 기본법 제66조제7항 · 재난지원금 선지급 비율·절차 등에 관한 기준(행정안전부고시 제2026-15호) 제4조④",
+      "basis_url": "https://www.law.go.kr/법령/재난및안전관리기본법/제66조",
+      "effective_from": "2026-07-22",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "제66조제3항 각 호에 따라 지원되는 금품이 대상. 사회재난 지원에도 같은 조항이 적용된다."
+    },
+    {
+      "id": "guide.gen.excluded",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제6조"
+      },
+      "group": "guide",
+      "label": "국고 지원에서 빠지는 경우",
+      "summary": "대피명령 같은 예방 조치를 따르지 않아 생기거나 커진 피해, 고의나 중대한 과실로 생긴 피해는 국고 지원에서 빠집니다. 적법하지 않은 건축물의 피해도 빠지지만, 주택을 적법하게 복구하는 경우에는 이 제외가 적용되지 않습니다. 가재도구 없이 사람이 살지 않던 빈집의 주택 피해도 빠집니다.",
+      "amount_krw": null,
+      "amount_text": "대피명령 불응 · 적법하지 않은 건축물",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "규정 제6조제4호(적법하지 않은 건축물, 적법하게 복구하는 주택은 예외)·제6호(대피명령 등 불응, 고의·중과실) · 별표 1 제2호 가목 세부기준 (1) 빈집 제외",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "제6조의 여덟 가지 가운데 주민에게 직접 해당하는 두 가지만 적음."
+    },
+    {
+      "id": "guide.gen.online",
+      "group": "guide",
+      "label": "인터넷 피해 신고",
+      "summary": "피해 신고는 국민안전24(safekorea.go.kr)의 「사유재산 피해신고」에서 인터넷으로도 할 수 있습니다. 입력을 마친 뒤 접수 버튼을 눌러야 지자체로 넘어갑니다. 외국인의 사유재산 피해는 행정복지센터(주민센터)나 읍·면·동 사무소에서 신고합니다.",
+      "amount_krw": null,
+      "amount_text": "방문하지 않고 신고",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full",
+          "goods"
+        ],
+        "hazard": [
+          "any",
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "국민안전24 누리집",
+      "docs": [],
+      "basis": "국민안전24 「사유재산 피해신고」 안내 (행정안전부)",
+      "basis_url": "https://www.safekorea.go.kr/safekorea-kor/dspo/prdm/privatePropertyDamageReportNew.do?menuSn=70",
+      "effective_from": null,
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": ""
+    },
+    {
+      "id": "guide.gen.extend",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제9조"
+      },
+      "group": "guide",
+      "label": "길·통신이 끊겨 신고가 늦어질 때",
+      "summary": "재난의 성질과 규모, 재난 지역의 교통·통신 사정을 보아 필요하면 시·군·구가 피해 신고 기간을 늘릴 수 있습니다. 길이 끊기거나 연락이 닿지 않아 신고가 늦어진다면 그 사정을 알리고 기간이 늘었는지 물어보세요.",
+      "amount_krw": null,
+      "amount_text": "신고 기간 연장 가능",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "minor",
+          "half",
+          "full",
+          "goods"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide",
+          "quake",
+          "snow",
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "규정 제9조제7항 (재난의 성질·규모 또는 재난지역의 교통·통신 등을 고려하여 신고기간 연장, 시·도 재난안전대책본부장 승인)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "NDMI 「재난 피해 시나리오 기반 재난위험관리 활용 연구」의 태풍 루사 전개도(산사태 → 정전 → 통신 두절)에서 나온 상황."
+    },
+    {
+      "id": "guide.hz.flood_resident",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제4조",
+        "annex": "별표1"
+      },
+      "group": "guide",
+      "label": "침수 지원금은 실제로 사는 사람에게",
+      "summary": "주택 침수 지원금은 그 집에 실제로 사는 소유자나 세입자에게 지급합니다. 세입자도 살고 있었다면 대상이고, 사람이 살지 않던 빈집은 주택 복구 지원에서 빠집니다. 세입자가 이사 등으로 수리하지 않으면 지원금의 절반은 소유자에게 지급합니다. 같은 해에 수리하지 않은 채 다시 침수되면 수리비는 한 번만 지원합니다.",
+      "amount_krw": null,
+      "amount_text": "실제 거주자에게 지급",
+      "unit": "",
+      "conditions": {
+        "housing": [
+          "own",
+          "rent"
+        ],
+        "damage": [
+          "flood"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 별표 1 제2호 가목 세부기준 (1) 빈집 제외, (5) 침수 피해는 실제 거주하는 소유자 또는 세입자에게 지원 · 자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표 「주택 침수」 항목",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "빈집의 뜻: 의식주에 필요한 가재도구와 집기가 없는 상태에서 사람이 살지 않는 집."
+    },
+    {
+      "id": "guide.hz.quake_minor",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제4조",
+        "annex": "별표1"
+      },
+      "group": "guide",
+      "label": "지진 피해 등급 기준(소파·반파·전파)",
+      "summary": "기둥·벽체·지붕 같은 주요 구조부에 금이 가서 수리해야 살 수 있으면 소파입니다. 주요 구조부가 부서져 수리해야 하면 반파, 다시 지어야 하면 전파입니다. 소파는 지진 피해에만 있는 등급입니다. 벽체에 폭 2㎜·길이 2m 이상 금이 간 경우, 출입문이 틀어져 바꿔야 하는 경우, 창문틀이 뒤틀려 못 쓰는 경우, 지붕재가 2㎡ 이상 떨어져 다시 얹는 경우가 소파로 인정됩니다. 잔금을 미장이나 도배로 고치는 정도, 타일·유리창 파손만 있는 경우는 빠집니다.",
+      "amount_krw": null,
+      "amount_text": "소파·반파·전파",
+      "unit": "",
+      "conditions": {
+        "housing": [
+          "own",
+          "rent"
+        ],
+        "hazard": [
+          "quake"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 제4조제1항제1호나목(소파는 지진피해에 의한 파손에 한정) · 별표 1 제1호 비고 4·5·6 · 자연재난조사 및 복구계획수립 요령(행정안전부훈령 제427호) 별표 「주택 소파」 적용피해·제외대상",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": ""
+    },
+    {
+      "id": "guide.hz.quake_safety",
+      "law": {
+        "mst": "260835",
+        "name": "지진·화산재해대책법",
+        "art": "제21조"
+      },
+      "group": "guide",
+      "label": "피해 건물 위험도 평가",
+      "summary": "지진 피해가 나면 시·군·구가 전문가 평가단을 보내 건물을 써도 되는지 평가하고, 결과를 사용할 때 주의할 점과 함께 알려 주어야 합니다. 평가가 급하면 시·군·구 재난 부서에 요청하세요.",
+      "amount_krw": null,
+      "amount_text": "사용 가능 여부 평가",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "quake"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "지진·화산재해대책법 제21조(피해시설물 위험도 평가)·제21조의2(안전조치) · 같은 법 시행령 제13조의2",
+      "basis_url": "https://www.law.go.kr/법령/지진·화산재해대책법/제21조",
+      "effective_from": "2025-08-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "평가 결과에 따라 사용금지·주민대피명령 같은 긴급안전조치를 할 수 있다(제21조의2). 위험도 평가는 재난지원금의 피해 등급 조사와 별개의 절차."
+    },
+    {
+      "id": "guide.hz.farm_riverside",
+      "law": {
+        "mst": "279945",
+        "name": "자연재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제6조"
+      },
+      "group": "guide",
+      "label": "하천 부지에서 짓던 농사의 피해",
+      "summary": "하천 점용허가를 받아 농사를 짓다가 입은 피해는 국고 지원에서 빠지지만, 폭설·지진·가뭄·강풍으로 입은 농업시설과 농작물 피해는 지원 대상입니다.",
+      "amount_krw": null,
+      "amount_text": "폭설·강풍·지진·가뭄 피해는 지원",
+      "unit": "",
+      "conditions": {
+        "housing": [
+          "farm"
+        ],
+        "hazard": [
+          "snow",
+          "wind",
+          "quake"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터",
+      "docs": [],
+      "basis": "규정 제6조제7호 (하천 점용허가 경작 중 피해는 제외하되 폭설·지진·가뭄 또는 강풍으로 인한 피해는 예외)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279945",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "호우·홍수 피해는 예외에 들지 않는다."
+    },
+    {
+      "id": "guide.hz.flood_after",
+      "group": "guide",
+      "label": "물이 빠진 뒤 집을 다시 쓰기 전에",
+      "summary": "침수된 집은 가스와 전기 차단기가 내려가 있는지 확인하고, 한국가스안전공사(1544-4500)와 한국전기안전공사(1588-7500)나 전문가의 안전점검을 받은 뒤에 씁니다. 가스가 샐 수 있으니 창문을 열어 충분히 환기하고, 그 전에는 성냥불이나 라이터를 쓰지 않습니다. 물에 잠겼던 음식과 재료는 먹지 않습니다. 부서진 곳을 고치기 전에 사진을 찍어 두세요.",
+      "amount_krw": null,
+      "amount_text": "가스·전기 점검 뒤 사용",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "flood",
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide"
+        ]
+      },
+      "channel": "info",
+      "where": "한국가스안전공사 1544-4500 · 한국전기안전공사 1588-7500",
+      "docs": [],
+      "basis": "국민행동요령 「호우」·「태풍」 이후 행동요령 (행정안전부 국민안전24)",
+      "basis_url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=heavyRain&menuSn=4",
+      "effective_from": null,
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "",
+      "within_days": 30
+    },
+    {
+      "id": "guide.hz.landslide_after",
+      "group": "guide",
+      "label": "산사태가 난 곳 주변",
+      "summary": "산사태로 피해를 입었다면, 산사태가 난 곳과 그 주변에서는 산사태가 더 날 수 있으니 피해 지역에 다가가지 않습니다. 집으로 돌아갈지는 시·군·구청이나 행정복지센터의 안내를 받아 정하세요. 추가 피해가 걱정되면 시·군·구청이나 행정복지센터에 신고합니다. 산사태 신고는 119, 중앙산림재난상황실(042-481-4119), ‘스마트산림재난’ 앱으로도 할 수 있습니다.",
+      "amount_krw": null,
+      "amount_text": "추가 산사태 주의",
+      "unit": "",
+      "conditions": {
+        "damage": [
+          "half",
+          "full"
+        ],
+        "hazard": [
+          "rain",
+          "typhoon",
+          "landslide"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구청 · 행정복지센터 · 중앙산림재난상황실 042-481-4119",
+      "docs": [],
+      "basis": "국민행동요령 「산사태」 산사태 발생 후 (산림청 · 행정안전부 국민안전24)",
+      "basis_url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=landSlide&menuSn=4",
+      "effective_from": null,
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "",
+      "within_days": 30
+    },
+    {
+      "id": "guide.hz.snow_after",
+      "group": "guide",
+      "label": "눈을 치우고 시설을 고칠 때",
+      "summary": "눈이 많이 쌓인 낡은 건물과 비닐하우스는 무너질 수 있으니 가까이 가지 않고, 무너질 위험이 있는 시설은 점검한 뒤에 들어갑니다. 눈 치우기는 낮에 두 사람 이상이 안전을 확보하고 하며, 지붕에 올라가는 것처럼 무리한 작업은 하지 않습니다. 부서진 시설을 고칠 때는 먼저 사진을 찍어 둡니다.",
+      "amount_krw": null,
+      "amount_text": "낮에 · 두 사람 이상",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "snow"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구청 · 행정복지센터",
+      "docs": [],
+      "basis": "국민행동요령 「대설」 (행정안전부 국민안전24)",
+      "basis_url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=heavySnow&menuSn=4",
+      "effective_from": null,
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "",
+      "within_days": 30
+    },
+    {
+      "id": "guide.hz.wind_after",
+      "group": "guide",
+      "label": "강풍이 지나간 뒤",
+      "summary": "땅에 떨어진 전깃줄에는 다가가거나 만지지 않습니다. 강풍으로 부서진 전기시설을 보면 감전 위험이 있으니 만지지 말고 119나 시·군·구청에 알리세요.",
+      "amount_krw": null,
+      "amount_text": "떨어진 전깃줄 주의",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "wind"
+        ]
+      },
+      "channel": "info",
+      "where": "119 · 시·군·구청",
+      "docs": [],
+      "basis": "국민행동요령 「강풍」 강풍이 지나간 후 (행정안전부 국민안전24)",
+      "basis_url": "https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=strongWind&menuSn=4",
+      "effective_from": null,
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "",
+      "within_days": 30
+    },
+    {
+      "id": "guide.fire.scope",
+      "law": {
+        "mst": "279949",
+        "name": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제2조"
+      },
+      "group": "guide",
+      "label": "산불·화재는 사회재난 기준을 따름",
+      "summary": "산불·화재 같은 사회재난의 생활안정지원은 특별재난지역으로 선포된 지역에 적용됩니다. 선포되지 않은 지역은 그 지방자치단체의 조례가 지원 기준을 정합니다.",
+      "amount_krw": null,
+      "amount_text": "특별재난지역 선포 여부에 따라 다름",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정 제2조(적용범위) · 재난 및 안전관리 기본법 제66조제4항(선포되지 않은 사회재난은 조례)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279949",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "이 사이트의 금액은 자연재난 규정 기준이라 사회재난에는 계산하지 않는다(2026-09-17 범위 결정)."
+    },
+    {
+      "id": "guide.fire.report",
+      "law": {
+        "mst": "279949",
+        "name": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제5조"
+      },
+      "group": "guide",
+      "label": "사회재난 피해신고 기한",
+      "summary": "사회재난의 생활안정지원을 받으려면 특별재난지역으로 선포된 날부터 10일 안에 시·군·구에 사회재난 피해신고서를 내야 합니다. 자연재난과 달리 선포일이 기준입니다.",
+      "amount_krw": null,
+      "amount_text": "선포일부터 10일",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "읍·면·동 주민센터 · 시·군·구 재난 부서",
+      "docs": [
+        "사회재난 피해신고서(별지 제1호서식)"
+      ],
+      "basis": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정 제5조제2항·제4항·제5항(부득이한 사유, 기간 연장)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279949",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "부득이한 사유가 있으면 사유가 끝난 날부터 10일, 시장·군수·구청장은 기간을 연장할 수 있음."
+    },
+    {
+      "id": "guide.fire.housing",
+      "law": {
+        "mst": "279949",
+        "name": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정",
+        "art": "제3조"
+      },
+      "group": "guide",
+      "label": "사회재난의 주거비·구호",
+      "summary": "집이 부서지거나 없어진 사람, 피해가 예상되어 살던 곳에서 지낼 수 없게 된 사람, 재난 수습 때문에 사는 곳을 옮기게 된 사람은 주거비 지원 대상입니다. 금액은 재난마다 정해집니다.",
+      "amount_krw": null,
+      "amount_text": "주거비 지원 대상",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "시·군·구 재난 부서",
+      "docs": [],
+      "basis": "사회재난 구호 및 복구 비용 부담기준 등에 관한 규정 제3조제1항제1호 다목(주거비 지원)·라목(구호)",
+      "basis_url": "https://www.law.go.kr/lsInfoP.do?lsiSeq=279949",
+      "effective_from": "2025-11-28",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "부담액 산정기준은 행정안전부장관이 매년 확정해 통보(제4조제2항)."
+    },
+    {
+      "id": "guide.fire.relief",
+      "law": {
+        "mst": "259439",
+        "name": "재해구호법",
+        "art": "제2조"
+      },
+      "group": "guide",
+      "label": "대피소·구호물품·심리 지원은 재난 종류와 관계없음",
+      "summary": "임시주거시설, 급식과 생활필수품, 의료, 심리회복 지원은 자연재난과 사회재난을 가리지 않고 재해구호법에 따라 받습니다.",
+      "amount_krw": null,
+      "amount_text": "재난 종류와 관계없이 구호",
+      "unit": "",
+      "conditions": {
+        "hazard": [
+          "fire"
+        ]
+      },
+      "channel": "info",
+      "where": "대피소 담당자 · 시·군·구 재난 부서",
+      "docs": [],
+      "basis": "재해구호법 제2조제1호(이재민: 재난 및 안전관리 기본법 제3조제1호의 재난으로 피해를 입은 사람)·제4조(구호의 종류)",
+      "basis_url": "https://www.law.go.kr/법령/재해구호법/제2조",
+      "effective_from": "2024-07-31",
+      "rate_asof": "2026-12-24",
+      "confidence": "verified",
+      "notes": "재난 및 안전관리 기본법 제3조제1호는 가목 자연재난과 나목 사회재난을 모두 포함한다."
+    }
+  ]
+}

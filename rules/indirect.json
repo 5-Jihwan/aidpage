@@ -56,6 +56,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -99,6 +100,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -142,6 +144,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -342,6 +345,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods"
         ]
       },
@@ -383,6 +387,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -578,6 +583,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -617,6 +623,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -659,6 +666,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods"
         ],
         "special_zone": true
@@ -767,6 +775,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"
@@ -811,6 +820,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death",
@@ -882,7 +892,7 @@
       "law": {
         "mst": "282883",
         "name": "재난 및 안전관리 기본법",
-        "art": "제66조의2"
+        "art": "제66조"
       },
       "group": "indirect",
       "label": "재난심리회복 지원 (무료 상담)",
@@ -895,6 +905,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death",
@@ -906,12 +917,12 @@
       "deadline_days_after_event": null,
       "where": "시·도 재난심리회복지원센터 (대한적십자사) / 정신건강위기상담 1577-0199",
       "docs": [],
-      "basis": "재난 및 안전관리 기본법 제66조의2(재난피해자 심리회복 지원) · 재해구호법 제4조",
-      "basis_url": "https://www.law.go.kr/법령/재난및안전관리기본법",
+      "basis": "재난 및 안전관리 기본법 제66조제5항(심리적 안정과 사회 적응을 위한 상담 활동 지원) · 재해구호법 제4조제1항제7호(심리회복의 지원)",
+      "basis_url": "https://www.law.go.kr/법령/재난및안전관리기본법/제66조",
       "effective_from": "2025-07-01",
       "rate_asof": null,
       "confidence": "reported",
-      "notes": "조문 번호(제66조의2)는 대조 미완료. 운영 주체는 대한적십자사 위탁."
+      "notes": "2026-12-24 조문 대조: 제66조의2는 복구비 선지급 조문이어서 제66조제5항으로 바로잡음. 재난을 직접 목격한 사람과 구호·복구 활동에 참여한 사람도 대상(재해구호법 시행령 제1조의4). 운영 주체는 대한적십자사 위탁."
     },
     {
       "id": "indirect.disaster_victim_center",
@@ -926,6 +937,7 @@
           "flood",
           "half",
           "full",
+          "minor",
           "goods",
           "injury",
           "death"

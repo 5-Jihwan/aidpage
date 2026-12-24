@@ -1,17 +1,18 @@
 /* 지역 서랍·접힘·방문 집계·지원 찾기 마법사·결과·근거 조문·복지서비스·인쇄·규칙표 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang } from './i18n.js?v=20261217a';
-import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261217a';
-import { stat, getStatSummary } from './api.js?v=20261217a';
-import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261217a';
-import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261217a';
-import { escapeHTML, nameOf, rn, warnName, warnFresh, warningsFor } from './app_panel.js?v=20261217a';
-import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261217a';
-import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab, setSit } from './app_ui.js?v=20261217a';
-import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261217a';
+import { t, getLang, setLang } from './i18n.js?v=20261224a';
+import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261224a';
+import { stat, getStatSummary } from './api.js?v=20261224a';
+import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261224a';
+import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261224a';
+import { escapeHTML, nameOf, rn, warnName, warnFresh, warningsFor } from './app_panel.js?v=20261224a';
+import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261224a';
+import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab, setSit } from './app_ui.js?v=20261224a';
+import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261224a';
+import { applyGuideParams, initGuide, knowHTML, renderFire, stayHTML, syncWizardOpts } from './app_guide.js?v=20261224a';
 
 export let _regionMod = null;
 
-export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261217a'));
+export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261224a'));
 
 export const HIDE_SUM_SIT = new Set(['evacuating', 'injury', 'house_flood', 'shop_flood']);
 
@@ -116,15 +117,15 @@ export function syncWizardLoc() {
 }
 
 export function readWizard() {
-  const fd = new FormData($('#wizard'));
-  return { housing: fd.get('housing') || null, damage: fd.getAll('damage'), household: fd.getAll('household'), special_zone: $('#qSpecial').checked ? true : null, household_unknown: $('#qUnknown').checked, foreign: $('#qForeign').checked, event_end: fd.get('event_end') || null, today: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), hazard: hazardOf(fd.getAll('damage')), proxy: $('#qProxy').checked, emd: state.emd, sgg: state.sgg };
+  syncWizardOpts(); const fd = new FormData($('#wizard'));
+  return { housing: fd.get('housing') || null, damage: fd.getAll('damage'), household: fd.getAll('household'), special_zone: $('#qSpecial').checked ? true : null, household_unknown: $('#qUnknown').checked, foreign: $('#qForeign').checked, event_end: fd.get('event_end') || null, today: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), hazard: fd.get('hazard') || hazardOf(fd.getAll('damage')), stay: fd.get('stay') || null, proxy: $('#qProxy').checked, emd: state.emd, sgg: state.sgg };
 }
 
 export function encodeShare(inp) {
   const p = new URLSearchParams();
   if (inp.emd) p.set('emd', inp.emd); else if (inp.sgg) p.set('sgg', inp.sgg); if (inp.housing) p.set('h', inp.housing);
   if (inp.damage.length) p.set('d', inp.damage.join(',')); if (inp.household.length) p.set('f', inp.household.join(','));
-  if (inp.special_zone) p.set('sz', '1'); if (inp.event_end) p.set('end', inp.event_end); if (inp.proxy) p.set('p', '1'); if (inp.foreign) p.set('fr', '1'); if (state.sit === 'no_news') p.set('s', 'no_news'); p.set('l', getLang());
+  if (inp.special_zone) p.set('sz', '1'); if (inp.event_end) p.set('end', inp.event_end); if (inp.proxy) p.set('p', '1'); if (inp.foreign) p.set('fr', '1'); if (inp.stay) p.set('st', inp.stay); if (!['rain', 'heat', 'cold'].includes(inp.hazard)) p.set('z', inp.hazard); if (state.sit === 'no_news') p.set('s', 'no_news'); p.set('l', getLang());
   return '#r?' + p.toString();
 }
 
@@ -148,7 +149,7 @@ export async function applyShare(hash) {
   (p.get('d') || '').split(',').filter(Boolean).forEach(v => { const c = f.querySelector(`input[name=damage][value=${v}]`); if (c) c.checked = true; });
   (p.get('f') || '').split(',').filter(Boolean).forEach(v => { const c = f.querySelector(`input[name=household][value=${v}]`); if (c) c.checked = true; });
   $('#qSpecial').checked = p.get('sz') === '1'; $('#qProxy').checked = p.get('p') === '1'; $('#qForeign').checked = p.get('fr') === '1';
-  if (p.get('end')) $('#qEnd').value = p.get('end');
+  if (p.get('end')) $('#qEnd').value = p.get('end'); applyGuideParams(p, f);
   if (p.get('emd')) await selectEmd(p.get('emd')); else if (p.get('sgg')) await selectSgg(p.get('sgg'));
   setTab('find'); await runResult();
 }
@@ -170,7 +171,7 @@ export function initWizardFunnel(f) {
 export function initWizard() {
   initHouseholdOpts();
   const f = $('#wizard');
-  initWizardFunnel(f);
+  initWizardFunnel(f); initGuide(f);
   f.addEventListener('submit', e => { e.preventDefault(); runResult(); });
   f.addEventListener('reset', () => { $('#result').hidden = true; state.lastResult = null; history.replaceState({ tab: state.tab }, '', location.pathname); });
   $('#btnReset').addEventListener('click', () => setSit(null));   // '소식이 없어요'가 남아 있으면 다음 결과에서 신고 기한이 빠진다
@@ -181,7 +182,7 @@ export function initWizard() {
 export async function runResult() {
   if (!state.rules) await state._coreP;   // 첫 로드가 느릴 때 '규칙을 못 불러왔다'로 굳지 않게
   const inp = readWizard();
-  if (!inp.housing && !inp.damage.length) { alert(t('wiz.need')); return; }
+  if (!inp.housing && !inp.damage.length && inp.hazard !== 'fire') { alert(t('wiz.need')); return; }
   if (!state.rules || !evaluate) { $('#result').hidden = false; $('#result').innerHTML = `<p>${t('ui.nodata')}</p>`; return; }
   const res = evaluate(state.rules, inp, getLang()); state.lastResult = { res, inp };
   stat('wizard_submit');
@@ -216,10 +217,10 @@ export function lawFoldHTML(r) {
 
 export function whyHTML(why) {
   if (!why || !why.length) return '';
-  const P = { housing: 'h.', damage: 'd.', household: 'f.' }, out = [];
+  const P = { housing: 'h.', damage: 'd.', household: 'f.' }, out = [], biz = ['shop', 'farm'].includes($('#wizard')?.elements.housing.value);   // 가게·농가는 고른 칩과 같은 말로
   for (const w of why) {
     const m = /^(housing|damage|household)=(.+)$/.exec(w);
-    if (m) m[2].split('/').forEach(v => { const k = P[m[1]] + ({ near_poor: 'near', single_parent: 'single', disabled: 'dis' }[v] || v); const s = t(k); if (s !== k) out.push(s); });
+    if (m) m[2].split('/').forEach(v => { let k = P[m[1]] + ({ near_poor: 'near', single_parent: 'single', disabled: 'dis' }[v] || v); if (biz && m[1] === 'damage' && t(k + '.biz') !== k + '.biz') k += '.biz'; const s = t(k); if (s !== k) out.push(s); });
     else if (w === '특별재난지역') out.push(t('res.sz'));
   }
   return out.length ? `<div class="item-why">✔ ${t('item.why')} ${out.join(' · ')}</div>` : '';
@@ -423,6 +424,7 @@ export function proxyHTML() {
 }
 
 export function renderResult(res, inp) {
+  if (inp.hazard === 'fire') return renderFire(res, inp);   // 사회재난: 금액·기한을 계산하지 않는 따로 된 화면
   const n = nameOf(), el = $('#result'); el.hidden = false;
   const place = state.sgg ? [n.sidoName, n.sggName, n.emdName].filter(Boolean).join(' ') : t('res.noloc');
   const dl = (res.deadlines || [])[0];
@@ -431,7 +433,7 @@ export function renderResult(res, inp) {
     : `<div class="deadline"><div class="d">${t('res.dl.10')}</div><div><b>${t('res.dl.title')}</b><br><small class="muted">${t('res.dl.s')}</small></div></div>`;
   const icsBtn = dl && dl.days_left >= 0 ? `<button type="button" class="btn btn-ghost btn-sm ics" id="btnIcs">📅 ${t('res.ics')}</button>` : '';
   // 기한이 지난 사람에게: 막다른 길이 아니라 "아직 가능한 것"
-  const lateHTML = dl && dl.days_left < 0 ? `<div class="result-block late"><h3>${t('late.title')}</h3><ol class="late-list"><li>${t('late.ext')}</li><li>${t('late.cert')}</li><li>${t('late.fund')}</li><li>${t('late.appeal')}</li><li>${t('late.psych')}</li><li>${t('late.ins')}</li></ol><small class="muted">${t('late.src')}</small></div>` : '';
+  const lateHTML = dl && dl.days_left < 0 ? `<div class="result-block late"><h3>${t('late.title')}</h3><ol class="late-list"><li>${t('late.ext')}</li><li>${t('late.local')}</li><li>${t('late.cert')}</li><li>${t('late.fund')}</li><li>${t('late.appeal')}</li><li>${t('late.psych')}</li><li>${t('late.ins')}</li></ol><small class="muted">${t('late.src')}</small></div>` : '';
   const sec = (title, arr) => `<div class="result-block"><h3>${title}</h3>${arr && arr.length ? arr.map(itemHTML).join('') : `<div class="muted" style="font-size:.9rem">${t('res.none')}</div>`}</div>`;
   const cashItems = [...(res.cash || []), ...(res.relief_fund || [])];
   // 재난심리회복지원센터: 사람이 다치거나 사망한 경우 — 좌표 대신 전화·주소(행안부 현황 2024-08)
@@ -454,8 +456,8 @@ export function renderResult(res, inp) {
     ${v ? firstBoxHTML(v, res, inp, dl, icsBtn) + (inp.proxy ? proxyHTML() : '') + stepsHTML : `<div class="result-block"><h3>${t('res.todo')}</h3><ol class="todo">${(res.todo || []).map(x => `<li><div><b>${x.text || x}</b></div></li>`).join('')}</ol></div>${dlHTML}${icsBtn}`}
     ${acc('late', t('late.title'), '', lateHTML, { open: true })}
     ${inp.foreign ? `<div class="result-block foreign"><h3>${t('fr.title')}</h3><p>${t('fr.ok')}</p><p>${t('fr.cash')}</p><p>${t('fr.emergency')}</p><p>${t('fr.check')}</p><div class="fr-call">📞 ${t('fr.call')}</div></div>` : ''}
-    ${moneyHTML}
-    ${acc('psych', t('res.psych'), '', psychHTML)}
+    ${moneyHTML}${stayHTML(res, inp)}
+    ${acc('psych', t('res.psych'), '', psychHTML)}${knowHTML(res)}
     <div class="share-row"><button type="button" class="btn btn-primary" id="btnCopy">${t('res.copy')}</button><button type="button" class="btn btn-ghost" onclick="print()">${t('res.print')}</button><button type="button" class="btn btn-ghost" id="btnImg">🖼 ${t('res.img')}</button>${dl && dl.days_left < 0 ? '' : `<a class="btn btn-ghost" href="https://www.safekorea.go.kr" target="_blank" rel="noopener">${t('res.report')}</a>`}<span class="copied" id="copied"></span></div>
     ${acc('more', t('res.more'), t('res.more.s'), `${nGot ? acc('got', t('res.got'), gotSum, `<div class="result-block"><h3>${t('res.cash')}</h3><div class="total">${formatKRW(res.total_cash_krw || 0)}<small>${t('res.cash.s')}${res.total_cash_has_unpriced ? t('res.cash.unpriced') : ''}</small></div>${cashItems.map(itemHTML).join('') || `<div class="muted" style="font-size:.9rem">${t('res.cash.none')}</div>`}</div>${sec(t('res.auto'), res.auto)}${sec(t('res.apply'), res.apply)}${res.insurance && res.insurance.length ? sec(t('res.ins'), res.insurance) : ''}`, { solo: false }) : v === 'nonews' ? `<p class="muted first-hint">${t('first.nonews.hint')}</p>` : ''}
 

@@ -311,7 +311,7 @@ details.acc[open]>summary::after{content:"▴"}
 
 /* A1c 인쇄 한 장 v2 */
 @media print{
-  details.acc:not([data-acc="late"]),.first .route-row,.result-tools{display:none!important}
+  details.acc:not([data-acc="late"]):not([data-acc="stay"]),.first .route-row,.result-tools{display:none!important}
   .result h2{font-size:15pt;margin-bottom:6px}
   .first{padding:8px 10px;margin-bottom:8px} .first-do{font-size:16pt} .first dl{font-size:11pt;margin-top:6px}
   .print-only.result-block{padding:6px 10px;margin-bottom:8px;font-size:10.5pt} .print-only.result-block h3{display:inline;border:0;padding:0;margin:0 6px 0 0;font-size:10.5pt}

@@ -7,7 +7,9 @@ description: AidPage 화면 층 작업법. js/, css/, index.html, sw.js를 고�
 
 ## 구조
 - 빌드 없는 정적 사이트다. 번들러나 npm 의존성을 넣지 않는다. 지도는 MapLibre다.
-- `js/app.js`가 공용 상태 `state`와 `$`, `$$`를 내보내고, 기능은 `app_map`, `app_layers`, `app_panel`, `app_ui`, `app_wizard`, `app_wx`로 나뉜다.
+- `js/app.js`가 공용 상태 `state`와 `$`, `$$`를 내보내고, 기능은 `app_map`, `app_layers`, `app_panel`, `app_ui`, `app_wizard`, `app_guide`, `app_wx`로 나뉜다.
+- 지원 규칙은 `js/rules.js`가 `rules/*.json`을 읽어 판정한다. 조건 키는 `housing`, `damage`, `household`, `hazard`, `stay`, `special_zone`이다. `rules/guide.json`은 금액 없는 안내 항목이고, 「지금 지내는 곳」 안내와 「알아 둘 것」으로 `app_guide`가 그린다. 규칙에 `within_days`를 두면 재난이 끝난 날에서 그 날수가 지난 뒤에는 내지 않는다.
+- 규칙의 금액을 바꾸면 `rules/en.json`, `rules/changelog.json`, `data/ref/tips.json`의 같은 금액도 함께 고친다.
 - JS 파일 하나는 500줄을 넘기지 않는다. 넘으면 기능별로 나눈다.
 - 사용자 입력이나 외부 자료를 HTML에 넣을 때는 `escapeHTML`을 쓴다.
 - `localStorage` 키 접두사와 캐시 이름의 `safepic`은 그대로 둔다. 바꾸면 기존 방문자의 설정과 캐시가 끊긴다.

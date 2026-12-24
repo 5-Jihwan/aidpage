@@ -49,7 +49,7 @@ html.big .rep-item{font-size:1.05rem} html.big .rep-form select,html.big .rep-fo
 .rl-basis{display:block;margin-top:4px;font-size:.72rem;font-family:var(--mono)}
 .todo-why{display:block;font-size:.72rem;color:var(--mute);font-family:var(--mono);margin-top:2px;line-height:1.4} .fx-why{font-size:.7rem;color:var(--mute);font-family:var(--mono);white-space:nowrap}
 .todo-src{color:var(--accent2);font-weight:700;margin-right:2px}
-.card-proxy{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center;gap:10px} .card-proxy .card-ic{margin:0}
+.card-proxy,.card-wide{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center;gap:10px} .card-proxy .card-ic,.card-wide .card-ic{margin:0}
 html.big .risk-line{font-size:1.1rem}
 
 /* mobile: opened legend becomes a slim strip right above the sheet (never a box over the map centre) */
@@ -119,3 +119,7 @@ button,.card b,.chip,.sit-chip,.shgrp-t,.wxsel span,.sec-head,.drawer-link{font-
 .evac-now>b{font-family:var(--label);font-size:1.1rem;color:var(--warn,#b8442b)}
 .evac-now ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:1rem;line-height:1.5}
 .evac-now li .btn{margin-left:4px;vertical-align:middle}
+/* 12-24 지내는 곳·재난 종류: 질문 안의 작은 질문, 결과의 안내 묶음 */
+.q-sub{margin-top:12px} .q-sub-top{margin:0 0 12px} .q-sub-t{font-weight:700;font-size:.92rem;color:var(--ink);margin-bottom:6px} .q-sub-t small{font-weight:500;color:var(--mute)}
+.opts label[hidden]{display:none}
+.gd-lead{margin:2px 6px 10px;font-size:.95rem;line-height:1.55;color:var(--ink)}

@@ -19,6 +19,6 @@ try {
   console.log('controlled', await ev(`!!navigator.serviceWorker.controller`), '| caches', await ev(`caches.keys().then(k => k.join(','))`));
   server.kill(); await sleep(1000);
   console.log('server', await ev(`fetch('sw.js?probe=' + Date.now(), { cache: 'no-store' }).then(r => 'up ' + r.status).catch(() => 'down')`));
-  for (const m of ['access', 'region']) console.log(m, await ev(`import('/js/${m}.js?probe=1').then(() => 'loaded').catch(e => 'FAILED: ' + e.message)`));
+  for (const m of ['access', 'region', 'app_guide']) console.log(m, await ev(`import('/js/${m}.js?probe=1').then(() => 'loaded').catch(e => 'FAILED: ' + e.message)`));
   ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); await sleep(800);
 } finally { server.kill(); edge.kill(); }

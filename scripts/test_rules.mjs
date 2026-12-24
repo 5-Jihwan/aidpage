@@ -64,7 +64,7 @@ test('상가 침수 → 소상공인 300만원, 의연금 없음', () => {
 test('전파 자가 → 범위 텍스트, 의연금 1,000만원, 합계에 미확정 표시', () => {
   const r = evaluate(rules, { housing: 'own', damage: ['full'], household: [], special_zone: true, hazard: 'typhoon', event_end: '2026-08-15', today: '2026-08-21' });
   const full = r.cash.find((x) => x.id === 'cash.house_full');
-  assert.ok(full && full.amount_krw === null && /2,000만/.test(full.amount_text));
+  assert.ok(full && full.amount_krw === null && /2,200만/.test(full.amount_text));
   assert.ok(!ids(r.cash).includes('cash.tenant_subsidy'));
   assert.equal(r.total_cash_krw, 10_000_000);
   assert.ok(r.total_cash_has_unpriced);
@@ -138,8 +138,8 @@ test('폭염 + 노인 수급 → 쉼터·에너지바우처, 주택 현금항목
 });
 
 // ---- 9. 지진 ----
-test('지진 경미피해(goods) 자가 → 의연금 소파 200만원, 침수 항목 없음', () => {
-  const r = evaluate(rules, { housing: 'own', damage: ['goods'], hazard: 'quake', today: '2026-08-21' });
+test('지진 소파(minor) 자가 → 의연금 소파 200만원, 침수 항목 없음', () => {
+  const r = evaluate(rules, { housing: 'own', damage: ['minor'], hazard: 'quake', today: '2026-08-21' });
   assert.ok(ids(r.relief_fund).includes('relief_fund.house_minor_quake'));
   assert.ok(!ids(r.relief_fund).includes('relief_fund.house_flood'), '침수 의연금은 지진 hazard 제외');
   assert.ok(!ids(r.cash).includes('cash.house_flood'), '침수 지원금은 지진 hazard 제외');
@@ -198,10 +198,10 @@ test('timeline: 피해신고 단계에 due 계산', () => {
 test('모든 규칙이 최소 1개 입력 조합에서 매칭됨(dead rule 없음)', () => {
   const hit = new Set();
   const housings = ['own', 'rent', 'shop', 'farm'];
-  const damages = ['flood', 'half', 'full', 'goods', 'injury', 'death', 'heat', 'cold'];
-  const hazards = ['rain', 'typhoon', 'heat', 'cold', 'quake', 'landslide', 'any'];
-  for (const housing of housings) for (const d of damages) for (const hz of hazards) for (const sz of [true, false]) {
-    const r = evaluate(rules, { housing, damage: [d], household: ['basic', 'near_poor', 'single_parent', 'senior', 'disabled'], special_zone: sz, hazard: hz, today: '2026-08-21' });
+  const damages = ['flood', 'minor', 'half', 'full', 'goods', 'injury', 'death', 'heat', 'cold'];
+  const hazards = ['rain', 'typhoon', 'heat', 'cold', 'quake', 'landslide', 'snow', 'wind', 'fire', 'any'];
+  for (const housing of housings) for (const d of damages) for (const hz of hazards) for (const sz of [true, false]) for (const stay of [null, ...Object.keys(LABELS.stay)]) {
+    const r = evaluate(rules, { housing, damage: [d], household: ['basic', 'near_poor', 'single_parent', 'senior', 'disabled'], special_zone: sz, hazard: hz, stay, today: '2026-08-21' });
     r.matched_ids.forEach((id) => hit.add(id));
   }
   const dead = rules.all.map((r) => r.id).filter((id) => !hit.has(id));
@@ -211,7 +211,7 @@ test('모든 규칙이 최소 1개 입력 조합에서 매칭됨(dead rule 없�
 // ---- 16. 규칙 파일 자체의 일관성 ----
 test('conditions 값이 LABELS에 있음(오타면 그 규칙이 조용히 안 뜬다)', () => {
   const bad = [];
-  for (const r of rules.all) for (const k of ['housing', 'damage', 'household', 'hazard']) {
+  for (const r of rules.all) for (const k of ['housing', 'damage', 'household', 'hazard', 'stay']) {
     for (const v of r.conditions[k] || []) if (!(v in LABELS[k])) bad.push(`${r.id}:${k}=${v}`);
   }
   assert.deepEqual(bad, []);
@@ -243,10 +243,10 @@ test('전체 입력 조합: 깨진 값 없음, 특별재난지역 항목 안 샘
   const known = new Set([...rules.all.map((r) => r.id), ...rules.procedures.steps.map((s) => s.id)]);
   const zoneOnly = rules.all.filter((r) => r.conditions.special_zone === true).map((r) => r.id);
   const housings = [null, 'own', 'rent', 'shop', 'farm'];
-  const damages = [[], ['flood'], ['half'], ['full'], ['goods'], ['injury'], ['death'], ['heat'], ['cold'], ['flood', 'injury'], ['full', 'death']];
-  const hazards = ['rain', 'typhoon', 'heat', 'cold', 'quake', 'landslide', 'any'];
-  for (const lang of ['ko', 'en']) for (const housing of housings) for (const damage of damages) for (const hazard of hazards) for (const special_zone of [true, false]) for (const event_end of [null, '2026-08-15']) {
-    const input = { housing, damage, household: ['basic'], special_zone, hazard, event_end, today: '2026-08-21' };
+  const damages = [[], ['flood'], ['minor'], ['half'], ['full'], ['goods'], ['injury'], ['death'], ['heat'], ['cold'], ['flood', 'injury'], ['full', 'death']];
+  const hazards = ['rain', 'typhoon', 'heat', 'cold', 'quake', 'landslide', 'snow', 'wind', 'fire', 'any'];
+  for (const lang of ['ko', 'en']) for (const housing of housings) for (const damage of damages) for (const hazard of hazards) for (const special_zone of [true, false]) for (const event_end of [null, '2026-08-15']) for (const stay of [null, 'shelter', 'moved']) {
+    const input = { housing, damage, household: ['basic'], special_zone, hazard, stay, event_end, today: '2026-08-21' };
     const at = JSON.stringify(input);
     const r = evaluate(rules, input, lang);
     assert.ok(Number.isFinite(r.total_cash_krw) && r.total_cash_krw >= 0, `합계 ${at}`);
@@ -255,6 +255,75 @@ test('전체 입력 조합: 깨진 값 없음, 특별재난지역 항목 안 샘
     for (const x of r.todo) assert.ok(x.ref === null || known.has(x.ref), `없는 참조 ${x.ref} ${at}`);
     if (!special_zone) assert.ok(!r.matched_ids.some((id) => zoneOnly.includes(id)), `특별재난지역 항목 샘 ${at}`);
   }
+});
+
+// ---- 18. 지내는 곳·재난 종류별 안내(guide) ----
+test('안내 항목은 금액이 없고 합계에 들어가지 않음', () => {
+  const g = rules.all.filter((r) => r.group === 'guide');
+  assert.ok(g.length > 0);
+  for (const r of g) { assert.equal(r.amount_krw, null, r.id); assert.equal(r.channel, 'info', r.id); assert.ok(r.conditions.stay || r.conditions.hazard || r.conditions.damage, `${r.id}: 조건 없음`); }
+  const base = { housing: 'own', damage: ['full'], hazard: 'rain', today: '2026-08-21' };
+  assert.equal(evaluate(rules, { ...base, stay: 'shelter' }).total_cash_krw, evaluate(rules, base).total_cash_krw);
+});
+
+test('지내는 곳을 고르지 않으면 지내는 곳 안내가 안 뜸, 고르면 그 곳의 안내만', () => {
+  const base = { housing: 'own', damage: ['full'], hazard: 'rain', today: '2026-08-21' };
+  const stayOnly = (r) => ids(r.guide).filter((id) => id.startsWith('guide.stay.'));
+  assert.deepEqual(stayOnly(evaluate(rules, base)), []);
+  const sh = stayOnly(evaluate(rules, { ...base, stay: 'shelter' }));
+  assert.ok(sh.includes('guide.stay.relief_period') && sh.includes('guide.stay.shelter_kinds') && sh.includes('guide.stay.priority'));
+  assert.ok(!sh.includes('guide.stay.bills_moved') && !sh.includes('guide.stay.goods_home'));
+  const mv = stayOnly(evaluate(rules, { ...base, damage: ['half'], stay: 'moved' }));   // 이축·개축 안내는 소파·반파·침수에만(별표 1 세부기준 (2))
+  assert.ok(mv.includes('guide.stay.bills_moved') && mv.includes('guide.stay.agency') && mv.includes('guide.stay.rebuild_elsewhere'));
+  assert.ok(!mv.includes('guide.stay.shelter_kinds'));
+  assert.ok(stayOnly(evaluate(rules, { ...base, damage: ['flood'], stay: 'home' })).includes('guide.stay.goods_home'));
+});
+
+test('산불·화재(사회재난): 자연재난 금액·신고 안내가 나가지 않고 경계 안내만 뜸', () => {
+  for (const lang of ['ko', 'en']) for (const stay of [null, 'shelter', 'moved']) {
+    const r = evaluate(rules, { housing: 'own', damage: ['full'], household: ['basic', 'senior'], special_zone: true, hazard: 'fire', stay, event_end: '2026-08-15', today: '2026-08-21' }, lang);
+    assert.ok(r.matched_ids.every((id) => id.startsWith('guide.')), r.matched_ids.join());
+    assert.ok(ids(r.guide).includes('guide.fire.scope') && !ids(r.guide).includes('guide.gen.advance') && !ids(r.guide).includes('guide.stay.priority'));
+    assert.equal(ids(r.guide).includes('guide.stay.relief_period'), stay === 'shelter');   // 재해구호법의 구호는 사회재난에도 적용
+    assert.equal(r.total_cash_krw, 0);
+    assert.equal(r.deadlines.length, 0);
+    assert.ok(!/자연재난 피해신고서|natural-disaster damage report/.test(r.todo.map((x) => x.text).join(' ')));
+  }
+});
+
+test('대설·강풍: 침수 항목은 빠지고 파손·농가 항목은 뜸', () => {
+  for (const hazard of ['snow', 'wind']) {
+    const farm = evaluate(rules, { housing: 'farm', damage: ['full'], hazard, today: '2026-08-21' });
+    assert.ok(ids(farm.cash).includes('cash.farm_recovery') && ids(farm.relief_fund).includes('relief_fund.business'), hazard);
+    assert.ok(ids(farm.guide).includes('guide.hz.farm_riverside'), hazard);
+    const home = evaluate(rules, { housing: 'own', damage: ['half', 'flood'], hazard, today: '2026-08-21' });
+    assert.ok(ids(home.cash).includes('cash.house_half') && !ids(home.cash).includes('cash.house_flood'), hazard);
+    assert.ok(!home.matched_ids.some((id) => id.startsWith('heat_cold.')), hazard);
+  }
+});
+
+test('지진: 소파 안내와 위험도 평가 안내가 뜨고 침수 안내는 안 뜸', () => {
+  const r = evaluate(rules, { housing: 'rent', damage: ['minor'], hazard: 'quake', today: '2026-08-21' });
+  assert.ok(ids(r.guide).includes('guide.hz.quake_minor') && ids(r.guide).includes('guide.hz.quake_safety'));
+  assert.ok(!ids(r.guide).includes('guide.hz.flood_resident') && !ids(r.guide).includes('guide.gen.grades'));
+});
+
+test('소파 지원금은 지진·자가에만, 옮겨 지내는 사람 안내는 지내는 곳과 주거 형태를 따름', () => {
+  const q = (o) => evaluate(rules, { today: '2026-08-21', ...o });
+  const all = (r) => ids([...r.cash, ...r.guide]);
+  assert.ok(all(q({ housing: 'own', damage: ['minor'], hazard: 'quake' })).includes('cash.house_minor'));
+  assert.ok(!all(q({ housing: 'rent', damage: ['minor'], hazard: 'quake' })).includes('cash.house_minor'));
+  assert.ok(!all(q({ housing: 'own', damage: ['flood'], hazard: 'rain' })).includes('cash.house_minor'));
+  const rentMoved = all(q({ housing: 'rent', damage: ['full'], hazard: 'rain', stay: 'moved' }));
+  assert.ok(rentMoved.includes('guide.stay.tenant_free') && rentMoved.includes('guide.stay.fund_moved') && !rentMoved.includes('guide.stay.buy_ok'));
+  const ownTemp = all(q({ housing: 'own', damage: ['full'], hazard: 'rain', stay: 'temp' }));
+  assert.ok(ownTemp.includes('guide.stay.temp_house') && ownTemp.includes('guide.stay.buy_ok') && ownTemp.includes('guide.hz.flood_after'));
+  assert.ok(!all(q({ housing: 'own', damage: ['full'], hazard: 'rain' })).includes('guide.stay.temp_house'));
+  const snow = all(q({ housing: 'farm', damage: ['full'], hazard: 'snow' }));
+  assert.ok(snow.includes('guide.hz.snow_after') && !snow.includes('guide.hz.flood_after') && !snow.includes('guide.hz.wind_after'));
+  // 재난 직후 안내는 끝난 날에서 30일이 지나면 빠진다
+  assert.ok(all(q({ housing: 'own', damage: ['full'], hazard: 'rain', event_end: '2026-08-15' })).includes('guide.hz.flood_after'));
+  assert.ok(!all(q({ housing: 'own', damage: ['full'], hazard: 'rain', event_end: '2026-04-01' })).includes('guide.hz.flood_after'));
 });
 
 test('마감: 윤년 2월·연말', () => {

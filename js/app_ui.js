@@ -1,12 +1,12 @@
 /* 탭·패널·PWA·프로필·토스트·푸시·글자 크기·언어·상황·첫 화면 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261217a';
-import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20261217a';
-import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261217a';
-import { applyShare, encodeShare, renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261217a';
-import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261217a';
-import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261217a';
-import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261217a';
-import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261217a';
+import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261224a';
+import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20261224a';
+import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261224a';
+import { applyShare, encodeShare, renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261224a';
+import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261224a';
+import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261224a';
+import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261224a';
+import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261224a';
 
 export function setTab(tab) {
   if (!state._autoNav && !state._pop && tab !== state.tab) history.pushState({ tab }, '');   // 폰 '뒤로'가 사이트 밖으로 나가지 않게 화면 이동을 기록한다
@@ -136,7 +136,7 @@ export function reportError() {
 }
 
 export function initPWA() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20261217a').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20261224a').catch(() => {});
   let deferred = null; const row = $('#installRow');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!localStorage.getItem('safepic.installDismissed')) row.hidden = false; });
   $('#btnInstall').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; row.hidden = true; });
@@ -314,15 +314,15 @@ export function applyPreset(sit) {
   (p.damage || []).forEach(v => { const c = f.querySelector(`input[name=damage][value=${v}]`); if (c) c.checked = true; });
 }
 
-export const SITS = ['house_flood', 'shop_flood', 'evacuating', 'before_rain', 'injury', 'no_news', 'heat_cold', 'past', 'proxy'];
+export const SITS = ['house_flood', 'shop_flood', 'displaced', 'evacuating', 'before_rain', 'injury', 'no_news', 'heat_cold', 'past', 'proxy'];
 
-export const SIT_ICON = { house_flood: '🏠', shop_flood: '🏪', evacuating: '🚨', before_rain: '🌧️', injury: '🩹', no_news: '⏳', heat_cold: '🌡️', past: '🗓️', proxy: '👥' };
+export const SIT_ICON = { house_flood: '🏠', shop_flood: '🏪', displaced: '🏚️', evacuating: '🚨', before_rain: '🌧️', injury: '🩹', no_news: '⏳', heat_cold: '🌡️', past: '🗓️', proxy: '👥' };
 
-export const SIT_KEY = { house_flood: 'sit.house', shop_flood: 'sit.shop', evacuating: 'sit.evac', before_rain: 'sit.before', injury: 'sit.injury', no_news: 'sit.nonews', heat_cold: 'sit.heat', past: 'sit.past', proxy: 'sit.proxy' };
+export const SIT_KEY = { house_flood: 'sit.house', shop_flood: 'sit.shop', displaced: 'sit.disp', evacuating: 'sit.evac', before_rain: 'sit.before', injury: 'sit.injury', no_news: 'sit.nonews', heat_cold: 'sit.heat', past: 'sit.past', proxy: 'sit.proxy' };
 
-export const AUTO = { evacuating: ['temp_housing', 'townhall', 'fire', 'water'], house_flood: ['townhall', 'temp_housing'], shop_flood: ['townhall'], injury: ['er', 'pharmacy'], no_news: ['townhall'], heat_cold: ['heat', 'cold'], before_rain: ['temp_housing', 'townhall'] };
+export const AUTO = { evacuating: ['temp_housing', 'townhall', 'fire', 'water'], house_flood: ['townhall', 'temp_housing'], displaced: ['temp_housing', 'townhall'], shop_flood: ['townhall'], injury: ['er', 'pharmacy'], no_news: ['townhall'], heat_cold: ['heat', 'cold'], before_rain: ['temp_housing', 'townhall'] };
 
-export const OPEN = { null: ['wx', 'near', 'er', 'grid'], past: ['near', 'ins', 'grid'], house_flood: ['near', 'wx', 'rep'], shop_flood: ['near', 'wx', 'rep'], evacuating: ['near', 'wx', 'rep', 'er'], before_rain: ['wx', 'grid', 'ins', 'near'], injury: ['er', 'near'], no_news: ['near'], heat_cold: ['near', 'wx'], proxy: ['near', 'wx'] };
+export const OPEN = { null: ['wx', 'near', 'er', 'grid'], past: ['near', 'ins', 'grid'], house_flood: ['near', 'wx', 'rep'], displaced: ['near', 'wx'], shop_flood: ['near', 'wx', 'rep'], evacuating: ['near', 'wx', 'rep', 'er'], before_rain: ['wx', 'grid', 'ins', 'near'], injury: ['er', 'near'], no_news: ['near'], heat_cold: ['near', 'wx'], proxy: ['near', 'wx'] };
 
 export function setSit(sit) { state.sit = sit; if (sit) sessionStorage.setItem('safepic.sit', sit); else sessionStorage.removeItem('safepic.sit'); }
 
@@ -334,6 +334,7 @@ export function applySituation(sit, navigate) {
   if (AUTO[sit]) { const extra = [...(PP.senior ? ['heat', 'cold'] : []), ...(PP.mob ? ['temp_housing'] : []), ...(PP.child || PP.senior ? ['er'] : [])]; [...AUTO[sit], ...extra].forEach(k => state.shelters.active.add(k)); saveShelterKinds(); }
   if (!navigate) { renderRegion(); return; }
   if (sit === 'proxy') { $('#wizard').reset(); $('#qProxy').checked = true; setTab('find'); syncWizardLoc(); return; }
+  if (sit === 'displaced') { $('#wizard').reset(); $('#stayHint').hidden = false; setTab('find'); syncWizardLoc(); return; }
   if (sit === 'past') { $('#wizard').reset(); $('#pastHint').hidden = false; setTab('find'); syncWizardLoc(); setTimeout(() => $('#qEnd').focus(), 200); return; }
   if (sit === 'evacuating' || sit === 'before_rain') {
     if (navigate !== 'map' && state._welLoc) { state._welLoc(sit); return; }   // 상황 카드에서 왔으면 먼저 "어디세요?"(큰 내 위치 버튼)
@@ -373,7 +374,7 @@ export function initWelcome() {
     else applySituation(s, true);
   };
   const GROUP_SIT = { evac: 'evacuating', prep: 'before_rain', proxy: 'proxy' };
-  const DAMAGE_SITS = ['house_flood', 'shop_flood', 'injury', 'no_news', 'past'];
+  const DAMAGE_SITS = ['house_flood', 'shop_flood', 'displaced', 'injury', 'no_news', 'past'];
   $$('#welGroups .wcard').forEach(b => b.addEventListener('click', () => {
     const g = b.dataset.g;
     if (GROUP_SIT[g]) { toLoc(GROUP_SIT[g], 'groups'); return; }

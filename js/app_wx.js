@@ -1,9 +1,9 @@
 /* 날씨 색면·바람·태풍·특보 연출·검색 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang } from './i18n.js?v=20261217a';
-import { $, $$, state } from './app.js?v=20261217a';
-import { airFor, nameOf, rn, typhoonItems, warnName, weatherFor } from './app_panel.js?v=20261217a';
-import { locateMe, map, setLevelFilters } from './app_map.js?v=20261217a';
-import { activeShelterKinds, renderLegend, selectEmd, selectSgg } from './app_layers.js?v=20261217a';
+import { t, getLang } from './i18n.js?v=20261224a';
+import { $, $$, state } from './app.js?v=20261224a';
+import { airFor, nameOf, rn, typhoonItems, warnName, weatherFor } from './app_panel.js?v=20261224a';
+import { locateMe, map, setLevelFilters } from './app_map.js?v=20261224a';
+import { activeShelterKinds, renderLegend, selectEmd, selectSgg } from './app_layers.js?v=20261224a';
 
 export function initWxSel() {
   $('#wxselT').addEventListener('click', () => $('#wxsel').classList.toggle('is-open'));

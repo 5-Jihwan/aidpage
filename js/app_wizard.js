@@ -1,18 +1,18 @@
 /* 지역 서랍·접힘·방문 집계·지원 찾기 마법사·결과·근거 조문·복지서비스·인쇄·규칙표 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang } from './i18n.js?v=20261224a';
-import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261224a';
-import { stat, getStatSummary } from './api.js?v=20261224a';
-import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261224a';
-import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261224a';
-import { escapeHTML, nameOf, rn, warnName, warnFresh, warningsFor } from './app_panel.js?v=20261224a';
-import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261224a';
-import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab, setSit } from './app_ui.js?v=20261224a';
-import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261224a';
-import { applyGuideParams, initGuide, knowHTML, renderFire, stayHTML, syncWizardOpts } from './app_guide.js?v=20261224a';
+import { t, getLang, setLang } from './i18n.js?v=20261227a';
+import { meta as gridMeta, cells as gridCells } from './grid.js?v=20261227a';
+import { stat, getStatSummary } from './api.js?v=20261227a';
+import { collect as collectShelters, nearest as nearestShelters } from './shelters.js?v=20261227a';
+import { $, $$, MQ_MOBILE, evaluate, formatKRW, state } from './app.js?v=20261227a';
+import { escapeHTML, nameOf, rn, warnName, warnFresh, warningsFor } from './app_panel.js?v=20261227a';
+import { _simMod, activeShelterKinds, renderLegend, saveShelterKinds, selectEmd, selectSgg, selectSido, syncShelterLayers } from './app_layers.js?v=20261227a';
+import { OPEN, SITS, SIT_ICON, SIT_KEY, applySituation, onLangChanged, setTab, setSit } from './app_ui.js?v=20261227a';
+import { downloadICS, map, routeLinks, shareImage, speak } from './app_map.js?v=20261227a';
+import { applyGuideParams, initGuide, knowHTML, renderFire, stayHTML, syncWizardOpts } from './app_guide.js?v=20261227a';
 
 export let _regionMod = null;
 
-export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261224a'));
+export const regionMod = () => _regionMod || (_regionMod = import('./region.js?v=20261227a'));
 
 export const HIDE_SUM_SIT = new Set(['evacuating', 'injury', 'house_flood', 'shop_flood']);
 

@@ -1,8 +1,8 @@
 /* 지내는 곳·재난 종류 질문과 그에 따른 안내 묶음 — 12-24 app_wizard.js가 500줄에 닿아 따로 둔다. */
-import { t } from './i18n.js?v=20261224a';
-import { $, $$, state } from './app.js?v=20261224a';
-import { nameOf } from './app_panel.js?v=20261224a';
-import { acc, itemHTML } from './app_wizard.js?v=20261224a';
+import { t } from './i18n.js?v=20261227a';
+import { $, $$, state } from './app.js?v=20261227a';
+import { nameOf } from './app_panel.js?v=20261227a';
+import { acc, itemHTML } from './app_wizard.js?v=20261227a';
 
 /* 질문 안의 선택지를 지금 고른 값에 맞춘다. 값을 코드로 넣는 길(카드·공유 링크·초기화)이 여럿이라 읽기 직전에도 부른다. */
 export function syncWizardOpts() {

@@ -1,12 +1,12 @@
 /* 탭·패널·PWA·프로필·토스트·푸시·글자 크기·언어·상황·첫 화면 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261224a';
-import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20261224a';
-import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261224a';
-import { applyShare, encodeShare, renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261224a';
-import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261224a';
-import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261224a';
-import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261224a';
-import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261224a';
+import { t, getLang, setLang, LANGS, langName } from './i18n.js?v=20261227a';
+import { getVapid, pushSub, pushUnsub, stat } from './api.js?v=20261227a';
+import { $, $$, MQ_MOBILE, evaluate, setRulesLang, state } from './app.js?v=20261227a';
+import { applyShare, encodeShare, renderResult, renderRulesTable, renderSiteStats, syncWizardLoc } from './app_wizard.js?v=20261227a';
+import { adminNameField, landmarkNameField, localizeLabels, locateMe, map, panelW, syncGrid3D } from './app_map.js?v=20261227a';
+import { nameOf, renderRegion, renderTip } from './app_panel.js?v=20261227a';
+import { getHome, initShelterUI, renderAll, saveShelterKinds, syncGrid } from './app_layers.js?v=20261227a';
+import { _fxSig, applyWxLayer, resetFxDismiss, suggest } from './app_wx.js?v=20261227a';
 
 export function setTab(tab) {
   if (!state._autoNav && !state._pop && tab !== state.tab) history.pushState({ tab }, '');   // 폰 '뒤로'가 사이트 밖으로 나가지 않게 화면 이동을 기록한다
@@ -136,7 +136,7 @@ export function reportError() {
 }
 
 export function initPWA() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20261224a').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=20261227a').catch(() => {});
   let deferred = null; const row = $('#installRow');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!localStorage.getItem('safepic.installDismissed')) row.hidden = false; });
   $('#btnInstall').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; row.hidden = true; });

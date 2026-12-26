@@ -1,9 +1,9 @@
 /* 날씨 색면·바람·태풍·특보 연출·검색 — 10-14 app.js에서 분리(500줄 규칙). */
-import { t, getLang } from './i18n.js?v=20261224a';
-import { $, $$, state } from './app.js?v=20261224a';
-import { airFor, nameOf, rn, typhoonItems, warnName, weatherFor } from './app_panel.js?v=20261224a';
-import { locateMe, map, setLevelFilters } from './app_map.js?v=20261224a';
-import { activeShelterKinds, renderLegend, selectEmd, selectSgg } from './app_layers.js?v=20261224a';
+import { t, getLang } from './i18n.js?v=20261227a';
+import { $, $$, state } from './app.js?v=20261227a';
+import { airFor, nameOf, rn, typhoonItems, warnName, weatherFor } from './app_panel.js?v=20261227a';
+import { locateMe, map, setLevelFilters } from './app_map.js?v=20261227a';
+import { activeShelterKinds, renderLegend, selectEmd, selectSgg } from './app_layers.js?v=20261227a';
 
 export function initWxSel() {
   $('#wxselT').addEventListener('click', () => $('#wxsel').classList.toggle('is-open'));
@@ -191,7 +191,7 @@ export function suggest(q, nSgg, nEmd) {
 export function initSearch() {
   $('#btnLocate').addEventListener('click', locateMe);
   const inp = $('#searchInput'), list = $('#searchList'); let hot = -1, items = [];
-  const render = () => { list.innerHTML = items.map((it, i) => `<li class="${i === hot ? 'is-hot' : ''}" data-i="${i}"><span>${it.name}</span><small>${it.path}</small></li>`).join(''); list.hidden = !items.length; };
+  const render = () => { list.innerHTML = items.map((it, i) => `<li class="${i === hot ? 'is-hot' : ''}" data-i="${i}"><span>${it.name}</span><small>${it.path}</small></li>`).join(''); list.hidden = !items.length; list.parentElement.classList.toggle('is-open', items.length > 0); };
   inp.addEventListener('input', () => {
     const q = inp.value.trim(); hot = -1;
     items = q ? suggest(q, 6, 12) : []; render();
